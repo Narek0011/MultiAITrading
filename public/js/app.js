@@ -76,9 +76,11 @@
     var q = state.quota;
     if (!q) return;
     $('#quota').hidden = false;
+    // One dot per signal reads well for small limits; bigger limits are shown as text only.
     var dots = '';
-    for (var i = 0; i < Math.min(q.signalsPerDay, 12); i++) dots += '<i class="' + (i < q.left ? 'on' : '') + '"></i>';
+    if (q.signalsPerDay <= 6) for (var i = 0; i < q.signalsPerDay; i++) dots += '<i class="' + (i < q.left ? 'on' : '') + '"></i>';
     $('#quotaDots').innerHTML = dots;
+    $('#quotaShort').textContent = q.left + '/' + q.signalsPerDay;
     $('#quotaText').textContent = fill(T.left, { n: q.left, total: q.signalsPerDay });
     $('#quota').title = fill(T.left, { n: q.left, total: q.signalsPerDay });
     renderLock();
