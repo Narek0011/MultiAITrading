@@ -179,17 +179,20 @@
   function runSteps(request) {
     var items = Array.prototype.slice.call(document.querySelectorAll('#steps li'));
     var n = items.length;
-    var per = Math.max(3, APP.minAnalysisSeconds || 12) * 1000 / n;
+    var total = Math.max(3, APP.minAnalysisSeconds || 12) * 1000;
+    // How "heavy" each step feels: quick checks pass in a blink, the deep ones make the AI think. Shuffled a bit each run.
+    var WEIGHTS = [0.5, 1.1, 1.4, 2.3, 2.7, 0.8, 3.4, 1.0, 1.6];
+    var weights = items.map(function (_, i) { return (WEIGHTS[i] || 1.2) * (0.55 + Math.random() * 0.9); });
+    var sum = weights.reduce(function (a, b) { return a + b; }, 0);
+    var waits = weights.map(function (w) { return Math.max(350, (w / sum) * total); });
     var answered = false;
     request.then(function () { answered = true; }, function () { answered = true; });
     var chain = Promise.resolve();
     items.forEach(function (li, i) {
       chain = chain.then(function () {
         li.classList.add('run');
-        // A little irregularity so it reads as work being done, not a metronome.
-        var wait = per * (0.7 + Math.random() * 0.6);
         var last = i === n - 1;
-        return sleep(wait).then(function () {
+        return sleep(waits[i]).then(function () {
           if (!last) return;
           // Hold the last step until the server is done.
           return request.then(function () {}, function () {});
