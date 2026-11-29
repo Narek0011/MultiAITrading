@@ -11,3 +11,5 @@ storage/reviews/*
 .idea
 /marketing
 .cache
+# built by scripts/minify-app.mjs
+public/js/app.min.js

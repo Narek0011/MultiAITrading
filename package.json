@@ -4,7 +4,7 @@
   "private": true,
   "description": "MultiAITrading — AI forex signals bot for Telegram with landing page and admin panel",
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && node scripts/minify-app.mjs",
     "start": "node dist/main",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
@@ -56,6 +56,7 @@
     "@types/node": "^26.6.5",
     "d3-geo": "^3.1.2",
     "jest": "^30.5.2",
+    "terser": "^5.51.2",
     "topojson-client": "^3.1.0",
     "ts-jest": "^29.4.15",
     "typescript": "~5.9",

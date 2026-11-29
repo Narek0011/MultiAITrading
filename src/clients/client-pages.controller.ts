@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { existsSync } from 'fs';
+import { join } from 'path';
 import { SettingsService } from '../settings/settings.service';
 import { CLIENT_COOKIE, CLIENT_SESSION_DAYS, ClientAuthService } from './client-auth.service';
 import { CLIENT_LANGS, ClientLang } from './client-user.entity';
@@ -7,6 +9,8 @@ import { ClientsService } from './clients.service';
 import { CLIENT_DICTIONARIES, CLIENT_LANG_NAMES } from './i18n';
 
 const LANG_COOKIE = 'mat_app_lang';
+/** The minified build of the app script (npm run build); the readable source in development. */
+const APP_SCRIPT = existsSync(join(process.cwd(), 'public', 'js', 'app.min.js')) ? 'app.min.js' : 'app.js';
 const isLang = (v: unknown): v is ClientLang => CLIENT_LANGS.includes(v as ClientLang);
 const langMenu = (lang: ClientLang) => CLIENT_LANGS.map((code) => ({ code, label: code.toUpperCase(), name: CLIENT_LANG_NAMES[code], active: code === lang }));
 const LOGIN_ERRORS: Record<string, 'disabled' | 'appDisabled'> = { account_disabled: 'disabled', app_disabled: 'appDisabled' };
@@ -32,7 +36,8 @@ export class ClientPagesController {
       lang,
       t,
       langs: langMenu(lang),
-      boot: { lang, t: t.js, minAnalysisSeconds: this.settings.get('clients').minAnalysisSeconds },
+      script: APP_SCRIPT,
+      boot: { lang, t: t.js, pace: this.settings.get('clients').minAnalysisSeconds },
       user: { name: user.name },
     });
   }

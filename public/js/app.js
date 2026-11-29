@@ -181,7 +181,7 @@
   function runSteps(request) {
     var items = Array.prototype.slice.call(document.querySelectorAll('#steps li'));
     var n = items.length;
-    var total = Math.max(3, APP.minAnalysisSeconds || 12) * 1000;
+    var total = Math.max(3, APP.pace || 12) * 1000;
     // How "heavy" each step feels: quick checks pass in a blink, the deep ones make the AI think. Shuffled a bit each run.
     var WEIGHTS = [0.5, 1.1, 1.4, 2.3, 2.7, 0.8, 3.4, 1.0, 1.6];
     var weights = items.map(function (_, i) { return (WEIGHTS[i] || 1.2) * (0.55 + Math.random() * 0.9); });
@@ -284,6 +284,19 @@
       expiryTimer = setInterval(tick, 1000);
     }
   }
+
+  // ---------- deterrents ----------
+  // Not security (the server enforces limits); just keeps casual users out of the page source and dev tools.
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    var k = (e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'F12' || (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) || (mod && e.altKey && (k === 'i' || k === 'j' || k === 'c' || k === 'u')) || (mod && k === 'u')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('dragstart', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
   // ---------- boot ----------
   Promise.all([api('GET', '/pairs'), api('GET', '/me')]).then(function (res) {
