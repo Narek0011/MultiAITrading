@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{t.title}}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#030303" />
+  <link rel="icon" href="/static/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v={{v}}" />
+</head>
+<body>
+  <div class="halo" aria-hidden="true"></div>
+  <header class="top">
+    <a class="brand" href="/app" aria-label="MultiAITrading">
+      <img src="/static/img/logo-mark-256.png" alt="" width="40" height="28" />
+      <span class="brand-word"><b>Multi<i>AI</i></b><small>Trading</small></span>
+    </a>
+    <div class="top-right">
+      <div class="quota" id="quota" hidden><span class="quota-dots" id="quotaDots"></span><span id="quotaText"></span></div>
+      <nav class="langs" aria-label="Language">{{#each langs}}<a href="/app?lang={{code}}" title="{{name}}"{{#if active}} aria-current="true"{{/if}}>{{label}}</a>{{/each}}</nav>
+      <a class="logout" href="/app/logout">{{t.logout}}</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="hello" id="hello"></p>
+      <h1 id="pairsTitle"></h1>
+      <p class="intro-sub" id="pairsSub"></p>
+    </section>
+
+    <div class="lock-banner" id="lockBanner" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div><b id="lockTitle"></b><span id="lockText"></span></div>
+    </div>
+
+    <section class="board" id="board" aria-live="polite"></section>
+
+    <section class="history">
+      <h2 id="historyTitle"></h2>
+      <ol class="history-list" id="history"></ol>
+    </section>
+
+    <p class="disclaimer" id="disclaimer"></p>
+  </main>
+
+  <div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stageTitle">
+    <div class="stage-inner" id="stageInner"></div>
+  </div>
+
+  <script>window.APP = {{json boot}}; window.APP.user = {{json user}};</script>
+  <script src="/static/js/app.js?v={{v}}" defer></script>
+</body>
+</html>

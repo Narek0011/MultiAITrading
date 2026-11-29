@@ -26,7 +26,7 @@ export const CHARTS_DIR = join(process.cwd(), 'storage', 'charts');
 /** UP / DOWN banners posted with expiry-style signals. */
 const BANNERS_DIR = join(process.cwd(), 'assets', 'signals');
 
-const startOfUtcDay = () => {
+export const startOfUtcDay = () => {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
   return d;

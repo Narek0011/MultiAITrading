@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{t.title}}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#030303" />
+  <link rel="icon" href="/static/img/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v={{v}}" />
+</head>
+<body class="login-page">
+  <div class="halo" aria-hidden="true"></div>
+  <main class="login">
+    <a class="brand" href="/" aria-label="MultiAITrading">
+      <img src="/static/img/logo-mark-256.png" alt="" width="52" height="36" />
+      <span class="brand-word"><b>Multi<i>AI</i></b><small>Trading</small></span>
+    </a>
+    <form class="login-card" method="post" action="/app/login?lang={{lang}}">
+      <h1>{{t.login.heading}}</h1>
+      <p class="sub">{{t.login.sub}}</p>
+      {{#if error}}<div class="alert" role="alert">{{error}}</div>{{/if}}
+      <label class="field"><span>{{t.login.login}}</span><input name="login" value="{{login}}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus /></label>
+      <label class="field"><span>{{t.login.password}}</span><input type="password" name="password" autocomplete="current-password" required /></label>
+      <button class="btn-gold" type="submit">{{t.login.submit}}</button>
+    </form>
+    <p class="login-foot">{{t.login.footer}}</p>
+    <nav class="langs" aria-label="Language">{{#each langs}}<a href="/app/login?lang={{code}}" title="{{name}}"{{#if active}} aria-current="true"{{/if}}>{{label}}</a>{{/each}}</nav>
+  </main>
+</body>
+</html>

@@ -57,6 +57,7 @@
     if (page === 'marketData') updateEstimate();
     if (page === 'bot') loadBot();
     if (page === 'access') loadAccess();
+    if (page === 'clients') loadClients();
     if (page === 'visitors') loadVisitors();
     if (page === 'news') loadNews();
     if (page === 'landing') loadLandingNews();
@@ -1392,6 +1393,134 @@
       $('[data-legal="' + key + '"]').value = d[key];
       toast('Default text restored — press "Save legal pages" to keep it', 'ok');
     }).catch(function (err) { toast(err.message, 'err'); });
+  });
+
+  // ---------- client accounts ----------
+  var clientsData = { items: [] };
+  var CLIENT_LANG = { en: '🇬🇧 EN', ru: '🇷🇺 RU', hy: '🇦🇲 HY' };
+  function hoursText(min) { return min % 60 === 0 && min >= 60 ? (min / 60) + ' h' : min + ' min'; }
+  function genPassword() {
+    var chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = '';
+    var rnd = new Uint32Array(10);
+    crypto.getRandomValues(rnd);
+    for (var i = 0; i < rnd.length; i++) out += chars[rnd[i] % chars.length];
+    return out;
+  }
+  function loadClients() {
+    api('GET', '/clients').then(function (r) {
+      clientsData = r;
+      var d = (state.settings && state.settings.clients) || {};
+      $('#clientKpis').innerHTML =
+        '<div class="kpi"><small>Accounts</small><b>' + r.total + '</b><span>' + r.active + ' active</span></div>' +
+        '<div class="kpi"><small>Signals today</small><b class="on">' + r.signalsToday + '</b><span>given to clients (UTC day)</span></div>' +
+        '<div class="kpi"><small>Default limit</small><b>' + (d.defaultSignalsPerDay || 0) + '</b><span>signals per day</span></div>' +
+        '<div class="kpi"><small>Default cooldown</small><b>' + hoursText(d.defaultCooldownMinutes || 0) + '</b><span>after each signal</span></div>';
+      $('#clientBody').innerHTML = r.items.length ? r.items.map(function (c) {
+        var q = c.quota;
+        var next = q.blocked ? (q.blocked === 'daily_limit' ? 'Limit · ' : '') + ago(q.nextAvailableAt) : '<span class="muted">now</span>';
+        return '<tr><td><b>' + esc(c.name) + '</b><br><code>' + esc(c.login) + '</code> <span class="muted">' + (CLIENT_LANG[c.language] || '') + '</span>' + (c.note ? '<br><small class="muted">' + esc(c.note) + '</small>' : '') + '</td>' +
+          '<td><span class="tag ' + (c.enabled ? 'approved' : 'rejected') + '">' + (c.enabled ? 'Active' : 'Disabled') + '</span></td>' +
+          '<td>' + q.signalsPerDay + (q.customLimit ? '' : ' <span class="muted">default</span>') + '</td>' +
+          '<td>' + hoursText(q.cooldownMinutes) + (q.customCooldown ? '' : ' <span class="muted">default</span>') + '</td>' +
+          '<td>' + q.usedToday + ' / ' + q.signalsPerDay + '</td>' +
+          '<td>' + next + '</td>' +
+          '<td>' + ago(c.lastLoginAt) + '</td>' +
+          '<td><div class="row-actions">' +
+          '<button class="btn btn-ghost btn-sm" data-cl="edit" data-id="' + c.id + '">Edit</button>' +
+          '<button class="btn btn-ghost btn-sm" data-cl="signals" data-id="' + c.id + '">Signals</button>' +
+          '<button class="btn btn-ghost btn-sm" data-cl="password" data-id="' + c.id + '">Password</button>' +
+          (q.blocked === 'cooldown' ? '<button class="btn btn-ghost btn-sm" data-cl="cooldown" data-id="' + c.id + '">Skip cooldown</button>' : '') +
+          '<button class="btn btn-ghost btn-sm" data-cl="toggle" data-id="' + c.id + '">' + (c.enabled ? 'Disable' : 'Enable') + '</button>' +
+          '<button class="btn btn-danger btn-sm" data-cl="delete" data-id="' + c.id + '">Delete</button>' +
+          '</div></td></tr>';
+      }).join('') : '<tr><td colspan="8" class="empty">No client accounts yet — press "New client".</td></tr>';
+    }).catch(function (err) { toast(err.message, 'err'); });
+  }
+
+  function clientForm(c) {
+    var d = (state.settings && state.settings.clients) || {};
+    var isNew = !c;
+    c = c || { name: '', login: '', note: '', language: 'en', signalsPerDay: null, cooldownMinutes: null };
+    var langs = Object.keys(CLIENT_LANG).map(function (l) { return '<option value="' + l + '"' + (c.language === l ? ' selected' : '') + '>' + CLIENT_LANG[l] + '</option>'; }).join('');
+    openModal('<h3>' + (isNew ? 'New client' : 'Edit ' + esc(c.login)) + '</h3>' +
+      '<form class="form" id="clientForm" style="margin-top:16px">' +
+      '<div class="grid-2">' +
+      '<label class="field"><span>Name</span><input name="name" maxlength="80" value="' + esc(c.name) + '" placeholder="John Smith" /></label>' +
+      '<label class="field"><span>Language</span><select name="language">' + langs + '</select></label>' +
+      (isNew ? '<label class="field"><span>Login</span><input name="login" required pattern="[A-Za-z0-9._\\-]{3,32}" autocomplete="off" placeholder="john" /><small>3-32 letters, digits, . _ -</small></label>' +
+        '<label class="field"><span>Password</span><div class="inline-row"><input name="password" required minlength="6" autocomplete="off" value="' + genPassword() + '" /><button type="button" class="btn btn-ghost btn-sm" id="genPass">Generate</button></div></label>' : '') +
+      '<label class="field"><span>Signals per day</span><input type="number" name="signalsPerDay" min="0" step="1" value="' + (c.signalsPerDay == null ? '' : c.signalsPerDay) + '" placeholder="default: ' + (d.defaultSignalsPerDay || 0) + '" /><small>Empty = default.</small></label>' +
+      '<label class="field"><span>Cooldown, minutes</span><input type="number" name="cooldownMinutes" min="0" step="1" value="' + (c.cooldownMinutes == null ? '' : c.cooldownMinutes) + '" placeholder="default: ' + (d.defaultCooldownMinutes || 0) + '" /><small>Empty = default. 180 = 3 hours.</small></label>' +
+      '<label class="field span-2"><span>Note (only you see it)</span><input name="note" maxlength="500" value="' + esc(c.note) + '" placeholder="e.g. paid until December, came from Instagram" /></label>' +
+      '</div>' +
+      '<div class="form-actions"><button class="btn btn-primary" type="submit">' + (isNew ? 'Create account' : 'Save') + '</button></div>' +
+      '</form>');
+    if (isNew) $('#genPass').addEventListener('click', function () { $('#clientForm [name=password]').value = genPassword(); });
+    $('#clientForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var body = readForm(this);
+      var btn = $('button[type=submit]', this);
+      busy(btn, true);
+      (isNew ? api('POST', '/clients', body) : api('PATCH', '/clients/' + c.id, body)).then(function (r) {
+        if (isNew) showCredentials(r.client.login, body.password, 'Account created ✓');
+        else { closeModal(); toast('Saved ✓', 'ok'); }
+        loadClients();
+      }).catch(function (err) { toast(err.message, 'err'); busy(btn, false); });
+    });
+  }
+
+  function showCredentials(login, password, title) {
+    var text = 'MultiAI Terminal\n' + location.origin + '/app\nLogin: ' + login + '\nPassword: ' + password;
+    openModal('<h3>' + esc(title) + '</h3>' +
+      '<p class="muted" style="margin:10px 0 14px">Send these to the client. The password is shown only now.</p>' +
+      '<pre class="cred-box">' + esc(text) + '</pre>' +
+      '<div class="form-actions"><button type="button" class="btn btn-primary" id="copyCreds">Copy</button></div>');
+    $('#copyCreds').addEventListener('click', function () {
+      copyText(text).then(function () { toast('Copied ✓', 'ok'); }).catch(function () { toast('Could not copy — select the text by hand', 'err'); });
+    });
+  }
+
+  function clientSignals(c) {
+    openModal('<h3>' + esc(c.name) + ' — signals</h3><div class="spinner"></div>');
+    api('GET', '/clients/' + c.id + '/signals').then(function (list) {
+      $('#modalBody').innerHTML = '<h3>' + esc(c.name) + ' — signals</h3>' +
+        '<div class="table-wrap" style="margin-top:14px"><table class="table"><thead><tr><th>Time (UTC)</th><th>Pair</th><th>Direction</th><th>Confidence</th><th>Entry</th><th>Result</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (s) {
+          return '<tr><td>' + time(s.createdAt) + '</td><td>' + esc(s.pair) + '</td><td><span class="tag ' + s.direction + '">' + s.direction + '</span></td><td>' + s.confidence + '%</td>' +
+            '<td>' + price(s.pair, s.entry) + '</td><td><span class="tag ' + s.status + '">' + s.status + '</span></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="empty">No signals yet.</td></tr>') +
+        '</tbody></table></div>';
+    }).catch(function (err) { toast(err.message, 'err'); });
+  }
+
+  $('#newClient').addEventListener('click', function () { clientForm(null); });
+  $('#clientBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cl]');
+    if (!b) return;
+    var c = clientsData.items.filter(function (x) { return x.id === Number(b.dataset.id); })[0];
+    if (!c) return;
+    var act = b.dataset.cl;
+    if (act === 'edit') return clientForm(c);
+    if (act === 'signals') return clientSignals(c);
+    if (act === 'delete' && !b.dataset.sure) {
+      // Second click confirms, so a stray click can't delete an account.
+      b.dataset.sure = '1';
+      b.textContent = 'Sure? Delete';
+      setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 3000);
+      return;
+    }
+    var password = act === 'password' ? genPassword() : null;
+    var req = act === 'password' ? api('POST', '/clients/' + c.id + '/password', { password: password })
+      : act === 'cooldown' ? api('POST', '/clients/' + c.id + '/reset-cooldown')
+      : act === 'toggle' ? api('PATCH', '/clients/' + c.id, { enabled: !c.enabled })
+      : api('DELETE', '/clients/' + c.id);
+    busy(b, true);
+    req.then(function () {
+      if (act === 'password') showCredentials(c.login, password, 'New password for ' + c.login);
+      else toast(act === 'delete' ? 'Account deleted' : act === 'cooldown' ? 'Cooldown cleared ✓' : (c.enabled ? 'Disabled — the client was signed out' : 'Enabled ✓'), 'ok');
+      loadClients();
+    }).catch(function (err) { toast(err.message, 'err'); busy(b, false); });
   });
 
   // ---------- modal ----------

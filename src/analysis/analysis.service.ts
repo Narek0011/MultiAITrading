@@ -3,7 +3,7 @@ import { HIGHER_TIMEFRAME } from '../common/forex';
 import { Candle, TradeIdea } from '../common/types';
 import { TwelveDataService } from '../market-data/twelve-data.service';
 import { SettingsService } from '../settings/settings.service';
-import { StrategyMode, Timeframe } from '../settings/settings.types';
+import { SignalLang, StrategyMode, Timeframe } from '../settings/settings.types';
 import { AiStrategy } from './ai.strategy';
 import { closedCandles, expirySetup } from './expiry.strategy';
 import { IndicatorStrategy } from './indicator.strategy';
@@ -35,7 +35,7 @@ export class AnalysisService {
     private readonly custom: IndicatorStrategy,
   ) {}
 
-  async analyze(pair: string, mode = this.settings.get('general').mode, opts: { priority?: boolean } = {}): Promise<AnalysisResult> {
+  async analyze(pair: string, mode = this.settings.get('general').mode, opts: { priority?: boolean; language?: SignalLang } = {}): Promise<AnalysisResult> {
     const general = this.settings.get('general');
     if (mode === 'CUSTOM' && general.signalStyle === 'expiry') return this.analyzeExpiry(pair, opts.priority);
     const ai = this.settings.get('ai');
@@ -45,14 +45,14 @@ export class AnalysisService {
     // Always fetch enough history for the slowest indicator to warm up.
     const warmup = Math.max(custom.emaSlow, custom.macdSlow + custom.macdSignal) + 20;
     const size = Math.min(5000, Math.max(warmup, mode === 'AI' ? ai.candlesCount : custom.candlesCount));
-    const candles = await this.market.getCandles(pair, general.timeframe, size);
+    const candles = await this.market.getCandles(pair, general.timeframe, size, { priority: opts.priority });
     if (candles.length < warmup) throw new Error(`${pair}: only ${candles.length} candles returned`);
 
     const indicators = computeIndicators(candles, { ...custom, atrPeriod: risk.atrPeriod });
     const input = {
       pair,
       timeframe: general.timeframe,
-      language: general.signalLanguage,
+      language: opts.language ?? general.signalLanguage,
       candles,
       indicators,
       expiryMinutes: general.signalStyle === 'expiry' ? Math.max(1, Math.round(general.expiryMinutes)) : undefined,
@@ -63,7 +63,7 @@ export class AnalysisService {
       const htf = HIGHER_TIMEFRAME[general.timeframe];
       const higherTimeframe =
         ai.useHigherTimeframe && htf !== general.timeframe
-          ? { timeframe: htf, candles: await this.market.getCandles(pair, htf, 60) }
+          ? { timeframe: htf, candles: await this.market.getCandles(pair, htf, 60, { priority: opts.priority }) }
           : undefined;
       idea = await this.ai.analyze({ ...input, higherTimeframe });
     } else {

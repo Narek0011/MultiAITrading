@@ -353,3 +353,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .src-link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 0.82rem; }
 .src-custom { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 12px; align-items: end; margin-top: 14px; }
 @media (max-width: 720px) { .src-links { grid-template-columns: 1fr; } .src-custom { grid-template-columns: 1fr; } .src-link span { flex-basis: 96px; } }
+
+/* client accounts */
+.inline-row input { flex: 1; min-width: 0; }
+.cred-box { background: rgba(255,255,255,0.04); border: 1px solid var(--border-2); border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; user-select: all; }
+#clientBody td { vertical-align: top; }

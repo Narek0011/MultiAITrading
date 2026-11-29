@@ -180,6 +180,17 @@ export interface AccessSettings {
   stepsEs: string;
 }
 
+export interface ClientsSettings {
+  /** Master switch for the client web app (/app). Off = logins and analyses are refused. */
+  enabled: boolean;
+  /** Signals each client account may receive per UTC day, unless the account has its own limit. */
+  defaultSignalsPerDay: number;
+  /** Minutes a client waits after a signal before the next analysis, unless the account has its own value. */
+  defaultCooldownMinutes: number;
+  /** Shortest time the step-by-step analysis animation runs, even when the analysis is faster. */
+  minAnalysisSeconds: number;
+}
+
 export type NewsSourceMode = 'ai' | 'custom' | 'both';
 
 /** One Telegram channel the news can be posted to. The signals bot must be an admin there. */
@@ -270,11 +281,12 @@ export interface AppSettings {
   news: NewsSettings;
   tiktok: TikTokSettings;
   legal: LegalSettings;
+  clients: ClientsSettings;
 }
 
 export type SettingsGroup = keyof AppSettings;
 
-export const SETTINGS_GROUPS: SettingsGroup[] = ['general', 'ai', 'custom', 'risk', 'telegram', 'marketData', 'landing', 'bot', 'access', 'news', 'tiktok', 'legal'];
+export const SETTINGS_GROUPS: SettingsGroup[] = ['general', 'ai', 'custom', 'risk', 'telegram', 'marketData', 'landing', 'bot', 'access', 'news', 'tiktok', 'legal', 'clients'];
 
 /** Fields that are never sent back to the browser in full. */
 export const SECRET_FIELDS: Partial<Record<SettingsGroup, string[]>> = {

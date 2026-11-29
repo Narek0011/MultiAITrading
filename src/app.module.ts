@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
+import { ClientsModule } from './clients/clients.module';
 import { LandingModule } from './landing/landing.module';
 import { NewsModule } from './news/news.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
@@ -27,6 +28,7 @@ import { ActivityLogModule } from './signals/activity-log.module';
     ActivityLogModule,
     SchedulerModule,
     AdminModule,
+    ClientsModule,
     LandingModule,
     NewsModule,
   ],

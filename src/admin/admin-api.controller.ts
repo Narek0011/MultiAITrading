@@ -1,5 +1,5 @@
 /// <reference types="multer" />
-import { BadRequestException, Body, Controller, Get, HttpCode, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
 import { join } from 'path';
@@ -8,6 +8,7 @@ import { isMarketClosed } from '../common/forex';
 import { AccessService } from '../bot/access.service';
 import { AccessStatus } from '../bot/bot-user.entity';
 import { BotService } from '../bot/bot.service';
+import { ClientInput, ClientsService } from '../clients/clients.service';
 import { TwelveDataService } from '../market-data/twelve-data.service';
 import { isValidTimeZone, NEWS_TYPES, newsFormatChoice, NewsType } from '../news/news-schedule';
 import { invalidSignalTimes, parseSignalTimes } from '../scheduler/signal-schedule';
@@ -57,6 +58,7 @@ export class AdminApiController {
     private readonly access: AccessService,
     private readonly news: NewsService,
     private readonly visits: VisitsService,
+    private readonly clients: ClientsService,
   ) {}
 
   @Get('dashboard')
@@ -266,6 +268,44 @@ export class AdminApiController {
   @Post('news/test')
   newsTest(@Body() body: { channel?: string }) {
     return wrap(() => this.news.test(typeof body?.channel === 'string' ? body.channel : undefined));
+  }
+
+  @Get('clients')
+  listClients() {
+    return this.clients.list();
+  }
+
+  @Post('clients')
+  createClient(@Body() body: ClientInput) {
+    return wrap(async () => ({ client: await this.clients.create(body ?? {}) }));
+  }
+
+  @Patch('clients/:id')
+  updateClient(@Param('id', ParseIntPipe) id: number, @Body() body: ClientInput) {
+    return wrap(async () => ({ client: await this.clients.update(id, body ?? {}) }));
+  }
+
+  @Post('clients/:id/password')
+  clientPassword(@Param('id', ParseIntPipe) id: number, @Body() body: { password: string }) {
+    return wrap(async () => ({ client: await this.clients.setPassword(id, String(body?.password ?? '')) }));
+  }
+
+  @Post('clients/:id/reset-cooldown')
+  clientResetCooldown(@Param('id', ParseIntPipe) id: number) {
+    return wrap(async () => ({ client: await this.clients.resetCooldown(id) }));
+  }
+
+  @Delete('clients/:id')
+  deleteClient(@Param('id', ParseIntPipe) id: number) {
+    return wrap(async () => {
+      await this.clients.remove(id);
+      return {};
+    });
+  }
+
+  @Get('clients/:id/signals')
+  clientSignals(@Param('id', ParseIntPipe) id: number) {
+    return this.clients.history(id, 50);
   }
 
   @Get('access/requests')

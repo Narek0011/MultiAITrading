@@ -5,16 +5,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Request } from 'express';
 import { Repository } from 'typeorm';
+import { LoginLimiter } from '../common/login-limiter';
 import { AdminUser } from './admin-user.entity';
 
 export const SESSION_COOKIE = 'mat_session';
-const MAX_ATTEMPTS = 8;
-const WINDOW_MS = 15 * 60_000;
 
 @Injectable()
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name);
-  private readonly attempts = new Map<string, { count: number; first: number }>();
+  private readonly limiter = new LoginLimiter();
 
   constructor(
     @InjectRepository(AdminUser) private readonly repo: Repository<AdminUser>,
@@ -38,18 +37,15 @@ export class AuthService implements OnModuleInit {
   }
 
   async login(email: string, password: string, ip: string): Promise<string | null> {
-    const now = Date.now();
-    const a = this.attempts.get(ip);
-    if (a && now - a.first < WINDOW_MS && a.count >= MAX_ATTEMPTS) throw new Error('Too many attempts. Try again in 15 minutes.');
+    this.limiter.check(ip);
 
     const user = await this.repo.findOneBy({ email: (email ?? '').toLowerCase().trim() });
     const ok = !!user && (await bcrypt.compare(password ?? '', user.passwordHash));
     if (!ok) {
-      const fresh = !a || now - a.first >= WINDOW_MS;
-      this.attempts.set(ip, fresh ? { count: 1, first: now } : { count: a.count + 1, first: a.first });
+      this.limiter.fail(ip);
       return null;
     }
-    this.attempts.delete(ip);
+    this.limiter.reset(ip);
     return this.jwt.signAsync({ sub: user.id, email: user.email });
   }
 
@@ -57,8 +53,9 @@ export class AuthService implements OnModuleInit {
     const token = req.cookies?.[SESSION_COOKIE];
     if (!token) return false;
     try {
-      await this.jwt.verifyAsync(token);
-      return true;
+      // Client app sessions are signed with the same secret; they must never open the admin.
+      const payload = await this.jwt.verifyAsync(token);
+      return !!payload.email && payload.role !== 'client';
     } catch {
       return false;
     }
