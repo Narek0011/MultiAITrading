@@ -98,7 +98,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .field { display: grid; gap: 7px; align-content: start; }
 .field > span { font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; }
 .field small, .switch-field small, .chips + small { color: var(--dim); font-size: 0.8rem; line-height: 1.45; }
-input[type=text], input[type=password], input[type=number], input[type=email], input[type=url], select, textarea {
+input:not([type]), input[type=text], input[type=password], input[type=number], input[type=email], input[type=url], select, textarea {
   width: 100%; font: inherit; color: var(--text); background: #070c19; border: 1px solid var(--border-2); border-radius: 10px; padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(63,169,255,0.18); }
