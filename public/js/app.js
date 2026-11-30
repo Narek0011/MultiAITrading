@@ -403,7 +403,7 @@
           '<div class="levels">' + levels + '</div>' +
         '</div>' +
         '<div class="ticket-main">' +
-          '<a class="chart-link" href="' + chartUrl + '" target="_blank" rel="noopener" title="' + esc(T.openChart) + '"><img src="' + chartUrl + '" alt="' + esc(T.chart + ' ' + s.pair) + '" width="1200" height="675" /></a>' +
+          '<a class="chart-link" href="' + chartUrl + '" target="_blank" rel="noopener" title="' + esc(T.openChart) + '"><img src="' + chartUrl + '" alt="' + esc(T.chart + ' ' + s.pair) + '" width="1920" height="1080" decoding="async" /></a>' +
           (s.reasoning ? '<div class="reason" id="reason"><h3>' + esc(T.reasoning) + '</h3><p>' + esc(s.reasoning) + '</p>' +
             '<button type="button" class="more" id="reasonMore" hidden>' + esc(T.more) + '</button></div>' : '') +
         '</div>' +

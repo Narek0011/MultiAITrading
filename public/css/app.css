@@ -229,7 +229,7 @@ img { display: block; max-width: 100%; }
 .levels .sl b { color: var(--down); } .levels .tp b { color: var(--up); }
 .ticket-main { padding: 22px; display: grid; gap: 18px; align-content: start; }
 .chart-link { display: block; }
-.chart-link img { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+.chart-link img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: #000; }
 .reason h3 { font-size: 0.85rem; color: var(--gold); font-weight: 600; }
 .reason p { margin-top: 6px; color: var(--text); max-width: 64ch; }
 .reason .more { margin-top: 6px; color: var(--gold); font-size: 0.88rem; font-weight: 600; padding: 4px 0; }
