@@ -76,7 +76,7 @@ h4 { font-size: 1rem; }
 .brand img { height: 36px; width: auto; filter: drop-shadow(0 4px 14px rgba(226,193,124,0.35)); }
 .brand-word { display: flex; flex-direction: column; line-height: 1; }
 .brand-word b { font-family: 'Montserrat', var(--font); font-weight: 800; font-size: 1.32rem; letter-spacing: -0.01em; color: #fff; }
-.brand-word i { font-style: normal; background: linear-gradient(180deg, #2bc4ff 0%, #1f6bff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-word i { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-word small { font-family: 'Montserrat', var(--font); font-weight: 600; font-size: 0.56rem; letter-spacing: 0.52em; text-transform: uppercase; color: rgba(255,255,255,0.82); margin-top: 4px; padding-left: 2px; }
 .nav-links { display: flex; gap: 28px; }
 .nav-links a { color: var(--muted); font-size: 0.92rem; font-weight: 500; transition: color .2s; white-space: nowrap; }
