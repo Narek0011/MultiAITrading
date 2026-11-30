@@ -8,15 +8,15 @@ const idea = (direction: 'BUY' | 'SELL' | 'NONE', confidence: number) => ({
   pair: 'EUR/USD',
   mode: 'AI',
   timeframe: '15min',
-  candles: [],
-  indicators: {},
+  candles: [{ time: 0, open: 1.1, high: 1.1, low: 1.1, close: 1.1 }],
+  indicators: { emaFast: [1.2], emaSlow: [1.1], macdHist: [0.001], rsi: [60], atr: [0.001] },
   idea: { direction, confidence, entry: 1.1, stopLoss: 1.09, takeProfit1: 1.11, takeProfit2: 1.12, reasoning: 'r' },
 });
 
-function setup(result: ReturnType<typeof idea>, usedToday = 0) {
+function setup(result: ReturnType<typeof idea>, usedToday = 0, leanSignals = false) {
   const users = { update: jest.fn() };
   const signals = { count: jest.fn(async () => usedToday), create: jest.fn((x) => x), save: jest.fn(async (x) => ({ id: 1, createdAt: new Date(), ...x })) };
-  const settings = { get: (g: string) => ({ ...DEFAULT_SETTINGS, general: { ...DEFAULT_SETTINGS.general, signalStyle: 'forex' } } as any)[g] };
+  const settings = { get: (g: string) => ({ ...DEFAULT_SETTINGS, general: { ...DEFAULT_SETTINGS.general, signalStyle: 'forex' }, clients: { ...DEFAULT_SETTINGS.clients, leanSignals } } as any)[g] };
   const analysis = { analyze: jest.fn(async () => result), minConfidence: () => 70 };
   const service = new ClientsService(
     users as any,
@@ -59,6 +59,14 @@ describe('ClientsService.analyze', () => {
     const { service, user, signals } = setup(idea('SELL', 60));
     expect((await service.analyze(user, 1)).result).toBe('none');
     expect(signals.save).not.toHaveBeenCalled();
+  });
+
+  it('with lean signals on, "no clear setup" becomes a charged signal', async () => {
+    const { service, user, signals } = setup(idea('NONE', 40), 0, true);
+    const r: any = await service.analyze(user, 1);
+    expect(r.result).toBe('signal');
+    expect(r.signal).toMatchObject({ direction: 'BUY', confidence: 70 });
+    expect(signals.save).toHaveBeenCalledTimes(1);
   });
 
   it('refuses when the daily limit is used up, without analysing', async () => {

@@ -189,6 +189,8 @@ export interface ClientsSettings {
   defaultCooldownMinutes: number;
   /** Shortest time the step-by-step analysis animation runs, even when the analysis is faster. */
   minAnalysisSeconds: number;
+  /** No clear setup: give the direction trend, momentum and RSI lean to instead of "no signal". */
+  leanSignals: boolean;
 }
 
 export type NewsSourceMode = 'ai' | 'custom' | 'both';

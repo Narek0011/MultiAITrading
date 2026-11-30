@@ -241,28 +241,33 @@
   var expiryTimer = null;
   function showSignal(s) {
     var buy = s.direction === 'BUY';
+    var expiry = s.style === 'expiry';
     var cr = 24, cc = 2 * Math.PI * cr;
-    var levels = s.style === 'expiry'
+    var chartUrl = '/app/api/signals/' + s.id + '/chart';
+    var levels = expiry
       ? '<div><span>' + esc(T.entry) + '</span><b>' + price(s.pair, s.entry) + '</b></div>' +
-        '<div><span>' + esc(T.expiry) + '</span><b>' + esc(fill(T.minutes, { n: s.expiryMinutes })) + '</b></div>' +
-        '<div class="wide"><b id="expiryLeft"></b></div>'
-      : '<div class="wide"><span>' + esc(T.entry) + '</span><b>' + price(s.pair, s.entry) + '</b></div>' +
-        '<div class="sl wide"><span>' + esc(T.stopLoss) + '</span><b>' + price(s.pair, s.stopLoss) + '</b></div>' +
+        '<div><span>' + esc(T.expiry) + '</span><b>' + esc(fill(T.minutes, { n: s.expiryMinutes })) + '</b></div>'
+      : '<div><span>' + esc(T.entry) + '</span><b>' + price(s.pair, s.entry) + '</b></div>' +
+        '<div class="sl"><span>' + esc(T.stopLoss) + '</span><b>' + price(s.pair, s.stopLoss) + '</b></div>' +
         '<div class="tp"><span>' + esc(T.tp1) + '</span><b>' + price(s.pair, s.takeProfit1) + '</b></div>' +
         '<div class="tp"><span>' + esc(T.tp2) + '</span><b>' + price(s.pair, s.takeProfit2) + '</b></div>';
     openStage('<div class="result">' +
-      '<div class="result-head"><div><p class="ready">' + esc(T.signalReady) + '</p><h2 id="stageTitle">' + esc(s.pair) + ' · ' + esc(T.timeframe) + ' ' + esc(s.timeframe) + '</h2></div>' +
-        '<button type="button" class="btn-line" data-close>' + esc(T.done) + '</button></div>' +
+      '<div class="result-head">' + flags(s.pair) +
+        '<div class="result-title"><h2 id="stageTitle">' + esc(s.pair) + '</h2><p>' + esc(T.signalReady) + ' · ' + esc(s.timeframe) + '</p></div>' +
+        '<button type="button" class="btn-line result-close" data-close>' + esc(T.done) + '</button></div>' +
       '<article class="ticket ' + s.direction + '">' +
         '<div class="ticket-side">' +
           '<div class="call"><div class="call-arrow">' + (buy ? ICON.up : ICON.down) + '</div><div><div class="call-word">' + esc(buy ? T.buy : T.sell) + '</div><div class="call-pair">' + esc(pairNames(s.pair)) + '</div></div></div>' +
           '<div class="conf"><svg class="conf-ring" viewBox="0 0 58 58" aria-hidden="true"><circle class="bg" cx="29" cy="29" r="' + cr + '"/><circle class="fg" id="confFg" cx="29" cy="29" r="' + cr + '" stroke-dasharray="' + cc + '" stroke-dashoffset="' + cc + '"/></svg>' +
-            '<div><b>' + s.confidence + '%</b><span>' + esc(T.confidence) + '</span></div></div>' +
+            '<div class="conf-text"><b>' + s.confidence + '%</b><span>' + esc(T.confidence) + '</span></div>' +
+            '<div class="conf-bar" aria-hidden="true"><i id="confBar"></i></div></div>' +
+          (expiry ? '<div class="countdown" id="expiryLeft" role="timer"></div>' : '') +
           '<div class="levels">' + levels + '</div>' +
         '</div>' +
         '<div class="ticket-main">' +
-          '<img src="/app/api/signals/' + s.id + '/chart" alt="' + esc(T.chart + ' ' + s.pair) + '" width="1200" height="675" />' +
-          (s.reasoning ? '<div class="reason"><h3>' + esc(T.reasoning) + '</h3><p>' + esc(s.reasoning) + '</p></div>' : '') +
+          '<a class="chart-link" href="' + chartUrl + '" target="_blank" rel="noopener" title="' + esc(T.openChart) + '"><img src="' + chartUrl + '" alt="' + esc(T.chart + ' ' + s.pair) + '" width="1200" height="675" /></a>' +
+          (s.reasoning ? '<div class="reason" id="reason"><h3>' + esc(T.reasoning) + '</h3><p>' + esc(s.reasoning) + '</p>' +
+            '<button type="button" class="more" id="reasonMore" hidden>' + esc(T.more) + '</button></div>' : '') +
         '</div>' +
       '</article>' +
       '<div class="result-actions"><button type="button" class="btn-gold" data-close>' + esc(T.done) + '</button></div>' +
@@ -270,14 +275,27 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       var fg = $('#confFg');
       if (fg) fg.style.strokeDashoffset = String(cc * (1 - s.confidence / 100));
+      var bar = $('#confBar');
+      if (bar) bar.style.width = s.confidence + '%';
+      // "More" only when the reasoning is actually cut off.
+      var reason = $('#reason p'), more = $('#reasonMore');
+      if (reason && more && reason.scrollHeight > reason.clientHeight + 2) {
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          var open = $('#reason').classList.toggle('open');
+          more.textContent = open ? T.less : T.more;
+        });
+      }
     }); });
     clearInterval(expiryTimer);
-    if (s.style === 'expiry' && s.expiresAt) {
+    if (expiry && s.expiresAt) {
       var tick = function () {
         var left = new Date(s.expiresAt).getTime() - Date.now();
         var el = $('#expiryLeft');
         if (!el) return clearInterval(expiryTimer);
-        el.textContent = left > 0 ? fill(T.expiresIn, { t: countdown(left) }) : T.expired;
+        el.innerHTML = left > 0
+          ? '<span>' + esc(T.timeLeft) + '</span><b class="num">' + countdown(left) + '</b>'
+          : '<b>' + esc(T.expired) + '</b>';
         if (left <= 0) { clearInterval(expiryTimer); setTimeout(loadHistory, 8000); }
       };
       tick();

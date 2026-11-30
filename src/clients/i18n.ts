@@ -1,4 +1,5 @@
 import { ClientLang } from './client-user.entity';
+import { LeanTexts } from './lean';
 
 /** Texts of the client web app (/app). The keys under `js` are sent to app.js. */
 export interface ClientDict {
@@ -16,6 +17,8 @@ export interface ClientDict {
     footer: string;
   };
   logout: string;
+  /** Reasoning of a lean signal, built from the indicators that agree. */
+  lean: LeanTexts;
   js: {
     hello: string;
     left: string;
@@ -60,6 +63,10 @@ export interface ClientDict {
     sessionExpired: string;
     timeframe: string;
     disclaimer: string;
+    more: string;
+    less: string;
+    openChart: string;
+    timeLeft: string;
   };
 }
 
@@ -78,6 +85,14 @@ const en: ClientDict = {
     footer: 'Access is provided by your MultiAITrading manager.',
   },
   logout: 'Log out',
+  lean: {
+    trendUp: 'trend is up',
+    trendDown: 'trend is down',
+    momentumUp: 'momentum is rising',
+    momentumDown: 'momentum is falling',
+    rsiAbove: 'RSI is above 50',
+    rsiBelow: 'RSI is below 50',
+  },
   js: {
     hello: 'Welcome, {name}',
     left: '{n} of {total} signals left today',
@@ -132,6 +147,10 @@ const en: ClientDict = {
     sessionExpired: 'Session expired — please sign in again.',
     timeframe: 'Timeframe',
     disclaimer: 'Trading involves risk. Signals are analytical information, not financial advice.',
+    more: 'More',
+    less: 'Less',
+    openChart: 'Tap to enlarge',
+    timeLeft: 'Time left',
   },
 };
 
@@ -150,6 +169,14 @@ const ru: ClientDict = {
     footer: 'Доступ выдаёт ваш менеджер MultiAITrading.',
   },
   logout: 'Выйти',
+  lean: {
+    trendUp: 'тренд восходящий',
+    trendDown: 'тренд нисходящий',
+    momentumUp: 'импульс растёт',
+    momentumDown: 'импульс падает',
+    rsiAbove: 'RSI выше 50',
+    rsiBelow: 'RSI ниже 50',
+  },
   js: {
     hello: 'Добро пожаловать, {name}',
     left: 'Осталось {n} из {total} сигналов сегодня',
@@ -204,6 +231,10 @@ const ru: ClientDict = {
     sessionExpired: 'Сессия истекла — войдите снова.',
     timeframe: 'Таймфрейм',
     disclaimer: 'Торговля связана с риском. Сигналы — аналитическая информация, а не финансовая рекомендация.',
+    more: 'Подробнее',
+    less: 'Свернуть',
+    openChart: 'Нажмите, чтобы увеличить',
+    timeLeft: 'Осталось',
   },
 };
 
@@ -222,6 +253,14 @@ const hy: ClientDict = {
     footer: 'Մուտքը տրամադրում է ձեր MultiAITrading մենեջերը։',
   },
   logout: 'Ելք',
+  lean: {
+    trendUp: 'թրենդը աճող է',
+    trendDown: 'թրենդը նվազող է',
+    momentumUp: 'իմպուլսը աճում է',
+    momentumDown: 'իմպուլսը նվազում է',
+    rsiAbove: 'RSI-ն 50-ից բարձր է',
+    rsiBelow: 'RSI-ն 50-ից ցածր է',
+  },
   js: {
     hello: 'Բարի գալուստ, {name}',
     left: 'Այսօր մնացել է {n} / {total} սիգնալ',
@@ -276,6 +315,10 @@ const hy: ClientDict = {
     sessionExpired: 'Սեսիան ավարտվել է — մուտք գործեք կրկին։',
     timeframe: 'Թայմֆրեյմ',
     disclaimer: 'Թրեյդինգը կապված է ռիսկի հետ։ Սիգնալները վերլուծական տեղեկատվություն են, ոչ թե ֆինանսական խորհուրդ։',
+    more: 'Ավելին',
+    less: 'Փակել',
+    openChart: 'Սեղմեք՝ մեծացնելու համար',
+    timeLeft: 'Մնացել է',
   },
 };
 

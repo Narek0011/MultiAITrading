@@ -14,6 +14,8 @@ import { expiryOutcome, priceAt } from '../signals/result-evaluator';
 import { CHARTS_DIR, startOfUtcDay } from '../signals/signals.service';
 import { ClientAuthService } from './client-auth.service';
 import { ClientSignal } from './client-signal.entity';
+import { CLIENT_DICTIONARIES } from './i18n';
+import { leanIdea } from './lean';
 import { CLIENT_LANGS, ClientLang, ClientUser } from './client-user.entity';
 import { computeQuota, effectiveLimits, Quota } from './quota';
 
@@ -210,12 +212,19 @@ export class ClientsService implements OnModuleInit, OnApplicationShutdown {
         this.log.add('warn', `Client ${user.login}: analysis of ${pair.symbol} failed — ${err.message}`);
         throw new HttpException({ message: 'analysis_failed' }, HttpStatus.BAD_GATEWAY);
       }
-      const { idea } = result;
-      if (idea.direction === 'NONE' || idea.confidence < this.analysis.minConfidence(result.mode)) {
-        return { result: 'none' as const, pair: pair.symbol, confidence: idea.confidence, quota };
-      }
-
       const expiry = g.signalStyle === 'expiry';
+      let idea = result.idea;
+      let lean = false;
+      if (idea.direction === 'NONE' || idea.confidence < this.analysis.minConfidence(result.mode)) {
+        const leaned = this.settings.get('clients').leanSignals
+          ? leanIdea(pair.symbol, result, { risk: this.settings.get('risk'), expiry, texts: CLIENT_DICTIONARIES[user.language].lean })
+          : null;
+        if (!leaned || leaned.direction === 'NONE') return { result: 'none' as const, pair: pair.symbol, confidence: idea.confidence, quota };
+        idea = leaned;
+        lean = true;
+      }
+      const direction = idea.direction as 'BUY' | 'SELL';
+
       const entry = expiry ? await this.entryPrice(pair.symbol, result.quote, idea.entry) : idea.entry;
       const expiryMinutes = expiry ? Math.max(1, Math.round(g.expiryMinutes)) : null;
       const png = this.charts.renderPng({
@@ -224,7 +233,7 @@ export class ClientsService implements OnModuleInit, OnApplicationShutdown {
         candles: result.candles,
         indicators: result.indicators,
         emaLabels: [`EMA ${custom.emaFast}`, `EMA ${custom.emaSlow}`],
-        signal: { ...idea, direction: idea.direction },
+        signal: { ...idea, direction },
       });
       await fs.mkdir(CHARTS_DIR, { recursive: true });
       const imageFile = `client-${user.id}-${pair.symbol.replace('/', '')}-${Date.now()}.png`;
@@ -235,7 +244,7 @@ export class ClientsService implements OnModuleInit, OnApplicationShutdown {
         this.signals.create({
           clientId: user.id,
           pair: pair.symbol,
-          direction: idea.direction,
+          direction,
           confidence: idea.confidence,
           entry,
           stopLoss: idea.stopLoss,
@@ -253,7 +262,7 @@ export class ClientsService implements OnModuleInit, OnApplicationShutdown {
       user.lastAnalysisAt = now;
       await this.users.update(user.id, { lastAnalysisAt: now });
       if (expiry) this.scheduleSettle(signal);
-      this.log.add('info', `Client ${user.login}: ${pair.symbol} ${idea.direction} (${idea.confidence}%)`);
+      this.log.add('info', `Client ${user.login}: ${pair.symbol} ${direction} (${lean ? 'lean ' : ''}${idea.confidence}%)`);
       return { result: 'signal' as const, pair: pair.symbol, signal, quota: await this.quota(user) };
     } finally {
       this.busy.delete(user.id);

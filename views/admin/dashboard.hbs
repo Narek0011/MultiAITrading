@@ -744,11 +744,15 @@
       <form class="panel form" data-group="clients">
         <div class="info">
           <h4>How client accounts work</h4>
-          <p>Create a login and password here and send it to the client. They sign in at <a href="/app" target="_blank" rel="noopener"><code>/app</code></a>, pick a pair and get a <b>real analysis</b> by the same engine as the channel (mode, timeframe and style from <a href="#general">General &amp; mode</a>). Only real signals count towards the daily limit and start the cooldown — "no clear setup" costs nothing. Client signals are kept apart from channel signals and stats.</p>
+          <p>Create a login and password here and send it to the client. They sign in at <a href="/app" target="_blank" rel="noopener"><code>/app</code></a>, pick a pair and get a <b>real analysis</b> by the same engine as the channel (mode, timeframe and style from <a href="#general">General &amp; mode</a>). Every signal counts towards the daily limit and starts the cooldown; "no clear setup" (only when the switch below is off), a closed market or an error cost nothing. Client signals are kept apart from channel signals and stats.</p>
         </div>
         <label class="switch-field">
           <input type="checkbox" name="enabled" /><span class="switch"></span>
           <div><b>Client app on</b><small>Off = clients can't sign in or run analyses.</small></div>
+        </label>
+        <label class="switch-field">
+          <input type="checkbox" name="leanSignals" /><span class="switch"></span>
+          <div><b>Signal even without a clear setup</b><small>When the analysis finds no clear setup, give the direction trend, momentum and RSI lean to (shown as 60–70% confidence). Off = the client sees "no clear setup" and isn't charged.</small></div>
         </label>
         <div class="grid-3">
           <label class="field"><span>Signals per day (default)</span><input type="number" name="defaultSignalsPerDay" min="0" step="1" /><small>Per account, resets at 00:00 UTC.</small></label>

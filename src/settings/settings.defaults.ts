@@ -202,5 +202,6 @@ Lo verificamos y te enviamos el enlace del canal. Las cuentas registradas sin nu
     defaultSignalsPerDay: 4,
     defaultCooldownMinutes: 180,
     minAnalysisSeconds: 12,
+    leanSignals: true,
   },
 };
