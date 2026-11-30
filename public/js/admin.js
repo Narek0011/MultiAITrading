@@ -1398,7 +1398,7 @@
 
   // ---------- button clicks ----------
   var CLICK_TARGET = { support: 'Support chat', bot: 'Bot / free signals', channel: 'Channel', news: 'News' };
-  var CLICK_PLACE = { nav: 'Top menu', hero: 'Top of page', signals: 'Signal types', access: 'How to get access', plans: 'Plans · Free', vip: 'Plans · Ask about VIP', results: 'Results', final: 'Bottom of page', footer: 'Footer', float: 'Floating button' };
+  var CLICK_PLACE = { nav: 'Top menu', hero: 'Top of page', signals: 'Signal types', app: 'MultiAI app block', access: 'How to get access', plans: 'Plans · Free', vip: 'Plans · Ask about VIP', results: 'Results', final: 'Bottom of page', footer: 'Footer', float: 'Floating button' };
   function loadClicks() {
     api('GET', '/clicks?period=' + encodeURIComponent($('#clkPeriod').value)).then(function (d) {
       var t = d.targets;

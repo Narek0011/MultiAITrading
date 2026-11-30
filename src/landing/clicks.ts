@@ -3,7 +3,7 @@ export const CLICK_TARGETS = ['support', 'bot', 'channel', 'news'] as const;
 export type ClickTarget = (typeof CLICK_TARGETS)[number];
 
 /** Which button on the page. */
-export const CLICK_PLACES = ['nav', 'hero', 'signals', 'access', 'plans', 'vip', 'results', 'final', 'footer', 'float'] as const;
+export const CLICK_PLACES = ['nav', 'hero', 'signals', 'app', 'access', 'plans', 'vip', 'results', 'final', 'footer', 'float'] as const;
 export type ClickPlace = (typeof CLICK_PLACES)[number];
 
 /** Ignore a repeat of the same button by the same person within this window (double taps, back-and-forth). */

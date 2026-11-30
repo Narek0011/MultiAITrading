@@ -1,0 +1,68 @@
+<section class="section app-sec" id="app">
+  <div class="container">
+    <div class="app-block">
+      <div class="app-copy reveal">
+        <span class="eyebrow">{{t.app.eyebrow}}</span>
+        <h2>{{t.app.title}}</h2>
+        <p class="app-lead">{{t.app.lead}}</p>
+        <ul class="app-features">
+          {{#each t.app.features}}
+          <li>
+            <span class="app-fi">{{#if (eq @index 0)}}{{icon "target"}}{{else if (eq @index 1)}}{{icon "scan"}}{{else if (eq @index 2)}}{{icon "chart"}}{{else}}{{icon "user"}}{{/if}}</span>
+            <div><b>{{title}}</b><span>{{text}}</span></div>
+          </li>
+          {{/each}}
+        </ul>
+        <div class="app-cta">
+          <a href="{{supportUrl}}" data-click="support" data-place="app" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.app.cta}}</span></a>
+          <p class="app-note">{{t.app.note}}</p>
+        </div>
+      </div>
+
+      <div class="app-stage reveal" id="appDemo" aria-hidden="true">
+        <div class="app-glow"></div>
+        <div class="app-chip chip-a"><i></i>{{t.app.demo.hard}} ✓</div>
+        <div class="app-chip chip-b">{{icon "clock"}}{{t.app.demo.ready}}</div>
+        <div class="app-phone" data-screen="grid">
+          <div class="ap-island"></div>
+          <div class="ap-bar"><span class="ap-logo">Multi<i>AI</i></span><span class="ap-quota">3/4</span></div>
+
+          <div class="ap-screen ap-grid">
+            <div class="ap-hard"><span class="ap-radar"></span><b>{{t.app.demo.hard}}</b><em>1/1</em></div>
+            <div class="ap-pairs">
+              <div class="ap-pair"><span>🇬🇧🇺🇸</span><b>GBP/USD</b></div>
+              <div class="ap-pair"><span>🇺🇸🇯🇵</span><b>USD/JPY</b></div>
+              <div class="ap-pair ap-target"><span>🇪🇺🇺🇸</span><b>EUR/USD</b><i class="ap-tap"></i></div>
+              <div class="ap-pair"><span>🇦🇺🇺🇸</span><b>AUD/USD</b></div>
+              <div class="ap-pair"><span>🇪🇺🇯🇵</span><b>EUR/JPY</b></div>
+              <div class="ap-pair"><span>🇺🇸🇨🇦</span><b>USD/CAD</b></div>
+            </div>
+            <div class="ap-go">{{t.app.demo.analyze}}</div>
+          </div>
+
+          <div class="ap-screen ap-scan">
+            <div class="ap-dial">
+              <svg viewBox="0 0 100 100"><circle class="ap-track" cx="50" cy="50" r="44"/><circle class="ap-ring" cx="50" cy="50" r="44"/></svg>
+              <div><span>🇪🇺🇺🇸</span><b>EUR/USD</b><em data-app-pct>0%</em></div>
+            </div>
+            <p class="ap-title">{{t.app.demo.analyzing}}</p>
+            <ol class="ap-steps">{{#each t.app.demo.steps}}<li>{{this}}</li>{{/each}}</ol>
+          </div>
+
+          <div class="ap-screen ap-signal">
+            <p class="ap-ready">{{t.app.demo.signal}}</p>
+            <div class="ap-call"><span class="ap-arrow">▲</span><b>{{t.app.demo.buy}}</b></div>
+            <p class="ap-pairline">EUR/USD · M15</p>
+            <div class="ap-conf"><span>{{t.app.demo.confidence}}</span><b>78%</b><i><i></i></i></div>
+            <div class="ap-levels">
+              <div><span>{{t.app.demo.entry}}</span><b>1.08542</b></div>
+              <div class="tp"><span>TP</span><b>1.08742</b></div>
+              <div class="sl"><span>SL</span><b>1.08392</b></div>
+            </div>
+            <svg class="ap-spark" viewBox="0 0 200 60" preserveAspectRatio="none"><path class="ap-area" d="M0 50 L18 46 L34 48 L50 40 L66 42 L82 34 L98 36 L114 28 L130 30 L146 22 L162 24 L178 14 L200 10 L200 60 L0 60 Z"/><path class="ap-line" d="M0 50 L18 46 L34 48 L50 40 L66 42 L82 34 L98 36 L114 28 L130 30 L146 22 L162 24 L178 14 L200 10"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

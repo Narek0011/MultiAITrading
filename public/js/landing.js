@@ -665,6 +665,41 @@
     setInterval(function () { if (box && latest.lastScanAt) $('[data-last-scan]', box).textContent = ago(latest.lastScanAt); }, 30000);
   })();
 
+  /* ---------------- MultiAI app demo: terminal → analyzing → signal ---------------- */
+  (function appDemo() {
+    var root = $('#appDemo');
+    if (!root) return;
+    var phone = $('.app-phone', root), ring = $('.ap-ring', root), pct = $('[data-app-pct]', root), steps = $$('.ap-steps li', root);
+    var C = 276.5;
+    function progress(p) { ring.style.strokeDashoffset = String(C * (1 - p)); pct.textContent = Math.round(p * 100) + '%'; }
+    if (reduce) { phone.dataset.screen = 'signal'; return; }
+    var vis = visibility(root);
+    (async function play() {
+      for (;;) {
+        await vis.wait();
+        phone.dataset.screen = 'grid';
+        progress(0);
+        steps.forEach(function (li) { li.classList.remove('ok'); });
+        await sleep(1700);
+        phone.classList.add('tapping');
+        await sleep(700);
+        phone.classList.remove('tapping');
+        phone.dataset.screen = 'scan';
+        // Uneven pauses, like the real app: some checks take longer than others.
+        var waits = [520, 900, 1250, 700];
+        for (var i = 0; i < steps.length; i++) {
+          await sleep(waits[i]);
+          await vis.wait();
+          steps[i].classList.add('ok');
+          progress((i + 1) / steps.length);
+        }
+        await sleep(500);
+        phone.dataset.screen = 'signal';
+        await sleep(4200);
+      }
+    })();
+  })();
+
   // ---------- Telegram button clicks (Admin → Button clicks) ----------
   (function clicks() {
     var lang = document.documentElement.lang || '';
