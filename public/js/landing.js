@@ -664,4 +664,26 @@
     // keep "x min ago" fresh between fetches
     setInterval(function () { if (box && latest.lastScanAt) $('[data-last-scan]', box).textContent = ago(latest.lastScanAt); }, 30000);
   })();
+
+  // ---------- Telegram button clicks (Admin → Button clicks) ----------
+  (function clicks() {
+    var lang = document.documentElement.lang || '';
+    function send(a) {
+      var href = a.getAttribute('href') || '';
+      // "#…" means that button's Telegram link isn't set yet, so nothing opens.
+      if (!href || href.charAt(0) === '#') return;
+      var body = JSON.stringify({ target: a.getAttribute('data-click'), place: a.getAttribute('data-place'), lang: lang });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/public/click', new Blob([body], { type: 'application/json' }))) return;
+      } catch (e) { /* fall through */ }
+      try { fetch('/api/public/click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {}); } catch (e) { /* never block the link */ }
+    }
+    function onClick(e) {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      var a = e.target.closest && e.target.closest('a[data-click]');
+      if (a) send(a);
+    }
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('auxclick', onClick, true);
+  })();
 })();

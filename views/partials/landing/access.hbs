@@ -8,9 +8,9 @@
       <ol class="access-steps">
         {{#each t.access.steps}}<li><span class="access-num">{{inc @index}}</span><div><h3>{{title}}</h3><p>{{text}}</p></div></li>{{/each}}
       </ol>
-      <a href="{{accessUrl}}" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.access.cta}}</span></a>
-      <p class="access-news">{{t.access.note}} <a href="{{supportUrl}}" target="_blank" rel="noopener">{{t.footer.support}} →</a></p>
-      {{#if newsUrl}}<p class="access-news">{{t.news.note}} <a href="{{newsUrl}}" target="_blank" rel="noopener">{{t.news.short}} →</a></p>{{/if}}
+      <a href="{{accessUrl}}" data-click="bot" data-place="access" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.access.cta}}</span></a>
+      <p class="access-news">{{t.access.note}} <a href="{{supportUrl}}" data-click="support" data-place="access" target="_blank" rel="noopener">{{t.footer.support}} →</a></p>
+      {{#if newsUrl}}<p class="access-news">{{t.news.note}} <a href="{{newsUrl}}" data-click="news" data-place="access" target="_blank" rel="noopener">{{t.news.short}} →</a></p>{{/if}}
     </div>
   </div>
 </section>

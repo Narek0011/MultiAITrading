@@ -39,6 +39,7 @@
       <div class="side-label">History</div>
       <a href="#signals" data-nav="signals">{{icon "bell"}}Signals</a>
       <a href="#visitors" data-nav="visitors">{{icon "user"}}Website visitors</a>
+      <a href="#clicks" data-nav="clicks">{{icon "send"}}Button clicks</a>
     </nav>
     <a href="/admin/logout" class="side-logout">Sign out</a>
   </aside>
@@ -840,6 +841,31 @@
       <div class="panel">
         <div class="panel-head"><h2>IP addresses</h2><div class="filters"><input type="search" id="visSearch" placeholder="Search IP or country" /></div></div>
         <div class="table-wrap"><table class="table"><thead><tr><th>IP</th><th>Country</th><th>From</th><th>Visits</th><th>First visit</th><th>Last visit</th><th>Device</th></tr></thead><tbody id="visIps"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ===================== BUTTON CLICKS ===================== -->
+    <section class="page" data-page="clicks" data-title="Button clicks" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="filters"><select id="clkPeriod"><option value="today">Today</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option></select></div>
+          <span class="muted">Clicks on the website's Telegram buttons. People = different IP addresses; repeat taps within 10 s and bots are not counted. Kept 90 days.</span>
+        </div>
+        <div class="kpis" id="clkKpis"></div>
+        <div class="clk-legend"><span class="t-support">Support chat</span><span class="t-bot">Bot / free signals</span><span class="t-channel">Channel</span><span class="t-news">News</span></div>
+        <div class="clk-days" id="clkDays"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Which button</h2></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Button</th><th>Opens</th><th>People</th><th>Clicks</th><th>Share</th></tr></thead><tbody id="clkPlaces"></tbody></table></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-head"><h2>Support chat · countries</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>Country</th><th>People</th><th>Clicks</th></tr></thead><tbody id="clkCountries"></tbody></table></div></div>
+        <div class="panel"><div class="panel-head"><h2>Support chat · came from</h2></div><div class="table-wrap"><table class="table"><thead><tr><th>Source</th><th>People</th><th>Clicks</th></tr></thead><tbody id="clkSources"></tbody></table></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Latest support chat opens</h2></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>Button</th><th>Country</th><th>Came from</th><th>Device</th><th>Language</th></tr></thead><tbody id="clkRecent"></tbody></table></div>
       </div>
     </section>
 

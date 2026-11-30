@@ -29,6 +29,7 @@ import { CHARTS_DIR, SignalsService } from '../signals/signals.service';
 import { TelegramService } from '../telegram/telegram.service';
 import { TelegramUserService } from '../telegram/telegram-user.service';
 import { VISIT_PERIODS, VisitPeriod } from '../landing/visits';
+import { ClicksService } from '../landing/clicks.service';
 import { VisitsService } from '../landing/visits.service';
 import { AdminGuard } from './admin.guard';
 
@@ -59,6 +60,7 @@ export class AdminApiController {
     private readonly news: NewsService,
     private readonly visits: VisitsService,
     private readonly clients: ClientsService,
+    private readonly clicks: ClicksService,
   ) {}
 
   @Get('dashboard')
@@ -186,6 +188,11 @@ export class AdminApiController {
   @Get('visitors')
   visitors(@Query('period') period?: string) {
     return this.visits.summary(VISIT_PERIODS.includes(period as VisitPeriod) ? (period as VisitPeriod) : '7d');
+  }
+
+  @Get('clicks')
+  clickStats(@Query('period') period?: string) {
+    return this.clicks.summary(VISIT_PERIODS.includes(period as VisitPeriod) ? (period as VisitPeriod) : '7d');
   }
 
   @Get('telegram/chats')

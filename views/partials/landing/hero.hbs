@@ -7,7 +7,7 @@
       <p class="lead reveal">{{t.hero.subtitle}}</p>
       <div class="hero-cta reveal">
         <div class="cta-row">
-          <a href="{{accessUrl}}" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.hero.cta}}</span></a>
+          <a href="{{accessUrl}}" data-click="bot" data-place="hero" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.hero.cta}}</span></a>
           <a href="{{#if showResults}}#results{{else}}#signals{{/if}}" class="btn btn-ghost btn-lg">{{t.hero.results}}</a>
         </div>
         <p class="cta-note">{{t.hero.note}}</p>

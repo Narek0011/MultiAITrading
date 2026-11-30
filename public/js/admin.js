@@ -59,6 +59,7 @@
     if (page === 'access') loadAccess();
     if (page === 'clients') loadClients();
     if (page === 'visitors') loadVisitors();
+    if (page === 'clicks') loadClicks();
     if (page === 'news') loadNews();
     if (page === 'landing') loadLandingNews();
     if (page === 'tiktok') loadTikTok();
@@ -1394,6 +1395,44 @@
       toast('Default text restored — press "Save legal pages" to keep it', 'ok');
     }).catch(function (err) { toast(err.message, 'err'); });
   });
+
+  // ---------- button clicks ----------
+  var CLICK_TARGET = { support: 'Support chat', bot: 'Bot / free signals', channel: 'Channel', news: 'News' };
+  var CLICK_PLACE = { nav: 'Top menu', hero: 'Top of page', signals: 'Signal types', access: 'How to get access', plans: 'Plans · Free', vip: 'Plans · Ask about VIP', results: 'Results', final: 'Bottom of page', footer: 'Footer', float: 'Floating button' };
+  function loadClicks() {
+    api('GET', '/clicks?period=' + encodeURIComponent($('#clkPeriod').value)).then(function (d) {
+      var t = d.targets;
+      $('#clkKpis').innerHTML =
+        '<div class="kpi"><small>Support chat opens</small><b class="on">' + t.support.people + '</b><span>people · ' + t.support.clicks + ' clicks</span></div>' +
+        '<div class="kpi"><small>Support conversion</small><b>' + d.supportConversion + '%</b><span>of ' + d.visitors + ' website visitors</span></div>' +
+        '<div class="kpi"><small>Bot / free signals</small><b>' + t.bot.people + '</b><span>people · ' + t.bot.clicks + ' clicks</span></div>' +
+        '<div class="kpi"><small>Channel + news</small><b>' + (t.channel.people + t.news.people) + '</b><span>people · ' + (t.channel.clicks + t.news.clicks) + ' clicks</span></div>';
+      var keys = ['support', 'bot', 'channel', 'news'];
+      var max = Math.max.apply(null, [1].concat(d.perDay.map(function (x) { return keys.reduce(function (a, k) { return a + x[k]; }, 0); })));
+      $('#clkDays').innerHTML = d.perDay.length ? d.perDay.map(function (x) {
+        var total = keys.reduce(function (a, k) { return a + x[k]; }, 0);
+        var title = esc(x.day) + ': ' + keys.map(function (k) { return CLICK_TARGET[k] + ' ' + x[k]; }).join(', ');
+        return '<div class="clk-day" style="height:' + Math.max(4, (total / max) * 100) + '%" title="' + title + '">' +
+          keys.map(function (k) { return x[k] ? '<i class="t-' + k + '" style="flex:' + x[k] + '"></i>' : ''; }).join('') + '</div>';
+      }).join('') : '<p class="muted">No clicks yet in this period.</p>';
+      var allClicks = d.places.reduce(function (a, p) { return a + p.clicks; }, 0) || 1;
+      $('#clkPlaces').innerHTML = d.places.map(function (p) {
+        return '<tr><td>' + esc(CLICK_PLACE[p.place] || p.place) + '</td><td><span class="tag t-' + esc(p.target) + '">' + esc(CLICK_TARGET[p.target] || p.target) + '</span></td>' +
+          '<td><b>' + p.people + '</b></td><td>' + p.clicks + '</td><td>' + Math.round((p.clicks / allClicks) * 100) + '%</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="empty">No clicks yet in this period.</td></tr>';
+      $('#clkCountries').innerHTML = d.countries.map(function (c) {
+        return '<tr><td>' + flag(c.country) + ' ' + esc(countryName(c.country)) + '</td><td><b>' + c.people + '</b></td><td>' + c.clicks + '</td></tr>';
+      }).join('') || '<tr><td colspan="3" class="muted">No support clicks yet.</td></tr>';
+      $('#clkSources').innerHTML = d.sources.map(function (s) {
+        return '<tr><td>' + (s.source ? sourceName(s.source) : '<span class="muted">Unknown</span>') + '</td><td><b>' + s.people + '</b></td><td>' + s.clicks + '</td></tr>';
+      }).join('') || '<tr><td colspan="3" class="muted">No support clicks yet.</td></tr>';
+      $('#clkRecent').innerHTML = d.recent.map(function (r) {
+        return '<tr><td>' + time(r.at) + '</td><td>' + esc(CLICK_PLACE[r.place] || r.place) + '</td><td>' + flag(r.country) + ' ' + esc(countryName(r.country)) + '</td>' +
+          '<td>' + (r.source ? sourceName(r.source) : '<span class="muted">—</span>') + '</td><td>' + esc(r.device) + '</td><td>' + esc((r.lang || '').toUpperCase() || '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="empty">Nobody has opened the support chat in this period yet.</td></tr>';
+    }).catch(function (err) { toast(err.message, 'err'); });
+  }
+  $('#clkPeriod').addEventListener('change', loadClicks);
 
   // ---------- client accounts ----------
   var clientsData = { items: [] };

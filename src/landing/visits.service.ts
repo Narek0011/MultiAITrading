@@ -120,6 +120,20 @@ export class VisitsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  /** Where this IP last came to the site from (its latest visit's source), for click analytics. */
+  async latestSource(ip: string): Promise<string | null> {
+    const v = await this.repo.findOne({ where: { ip }, order: { createdAt: 'DESC' }, select: { source: true, referrer: true } });
+    if (!v) return null;
+    const source = v.source ?? sourceOfReferrer(v.referrer);
+    return source === SELF ? null : source;
+  }
+
+  /** Unique visitors (IPs) since `from`. */
+  async uniqueVisitors(from: Date): Promise<number> {
+    const r = await this.repo.createQueryBuilder('v').select('COUNT(DISTINCT v.ip)', 'n').where('v.createdAt >= :from', { from }).getRawOne();
+    return Number(r?.n ?? 0);
+  }
+
   /** Country codes of visitors in the last `days`, most visitors first (for the website globe). */
   async topCountries(days = KEEP_DAYS, limit = 18): Promise<string[]> {
     const rows = await this.repo

@@ -25,7 +25,7 @@
       </div>
       {{/each}}
     </div>
-    {{#if publicChannelUrl}}<div class="cta-row center reveal"><a href="{{publicChannelUrl}}" class="btn btn-glass" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.results.channel}}</span></a></div>{{/if}}
+    {{#if publicChannelUrl}}<div class="cta-row center reveal"><a href="{{publicChannelUrl}}" data-click="channel" data-place="results" class="btn btn-glass" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.results.channel}}</span></a></div>{{/if}}
   </div>
 </section>
 {{else}}{{#if publicChannelUrl}}
@@ -35,7 +35,7 @@
       <span class="eyebrow">{{t.results.eyebrow}}</span>
       <h2>{{t.results.text}}</h2>
     </div>
-    <div class="cta-row center reveal"><a href="{{publicChannelUrl}}" class="btn btn-glass btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.results.channel}}</span></a></div>
+    <div class="cta-row center reveal"><a href="{{publicChannelUrl}}" data-click="channel" data-place="results" class="btn btn-glass btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.results.channel}}</span></a></div>
   </div>
 </section>
 {{/if}}{{/if}}

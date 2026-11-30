@@ -5,10 +5,10 @@
       <h2>{{t.final.title}}</h2>
       <p class="lead">{{t.final.text}}</p>
       <div class="cta-row center">
-        <a href="{{accessUrl}}" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.final.cta}}</span></a>
+        <a href="{{accessUrl}}" data-click="bot" data-place="final" class="btn btn-primary btn-lg" target="_blank" rel="noopener">{{icon "telegram"}}<span>{{t.final.cta}}</span></a>
       </div>
-      <a href="{{supportUrl}}" class="news-link" target="_blank" rel="noopener">{{icon "user"}}<span>{{t.final.support}}</span></a>
-      {{#if newsUrl}}<a href="{{newsUrl}}" class="news-link" target="_blank" rel="noopener">{{icon "globe"}}<span>{{t.news.cta}}</span></a>{{/if}}
+      <a href="{{supportUrl}}" data-click="support" data-place="final" class="news-link" target="_blank" rel="noopener">{{icon "user"}}<span>{{t.final.support}}</span></a>
+      {{#if newsUrl}}<a href="{{newsUrl}}" data-click="news" data-place="final" class="news-link" target="_blank" rel="noopener">{{icon "globe"}}<span>{{t.news.cta}}</span></a>{{/if}}
     </div>
   </div>
 </section>

@@ -18,7 +18,7 @@
           {{#each langs}}<a href="?lang={{code}}" class="{{#if active}}active{{/if}}" hreflang="{{code}}" lang="{{code}}"><b>{{label}}</b>{{name}}</a>{{/each}}
         </div>
       </details>
-      <a href="{{accessUrl}}" class="btn btn-sm btn-primary hide-sm" target="_blank" rel="noopener">{{t.nav.join}}</a>
+      <a href="{{accessUrl}}" data-click="bot" data-place="nav" class="btn btn-sm btn-primary hide-sm" target="_blank" rel="noopener">{{t.nav.join}}</a>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>

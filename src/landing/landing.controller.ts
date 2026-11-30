@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { join } from 'path';
 import { computeIndicators } from '../analysis/indicators';
@@ -17,6 +17,7 @@ import { langForCountry, visitorCountry } from './geo-lang';
 import { DICTIONARIES, LANG_NAMES, LANGS, RTL_LANGS } from './i18n';
 import { LEGAL_LABELS } from './legal';
 import { formatUpdated, renderLegal } from './legal-format';
+import { ClicksService } from './clicks.service';
 import { VisitsService } from './visits.service';
 
 const LANG_COOKIE = 'mat_lang';
@@ -41,6 +42,7 @@ export class LandingController {
     private readonly charts: ChartRendererService,
     private readonly bot: BotService,
     private readonly visits: VisitsService,
+    private readonly clicks: ClicksService,
   ) {}
 
   @Get()
@@ -149,6 +151,13 @@ export class LandingController {
   @Header('Cache-Control', 'public, max-age=30')
   aiStatusEndpoint() {
     return this.aiStatus();
+  }
+
+  /** Beacon from the landing page when a Telegram button is clicked. Always 204; bad or bot clicks are dropped. */
+  @Post('api/public/click')
+  @HttpCode(204)
+  click(@Body() body: unknown, @Req() req: Request) {
+    this.clicks.record(req, body);
   }
 
   /** Last-30-days stats of one signal style; null when it has no wins or losses yet (the tile is then hidden). */

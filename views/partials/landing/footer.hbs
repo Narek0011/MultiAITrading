@@ -3,9 +3,9 @@
     <div class="footer-top">
       <a href="/" class="footer-logo" aria-label="MultiAI Trading"><img src="/static/img/logo-full.png" alt="MultiAI Trading" width="146" height="128" /></a>
       <div class="footer-links">
-        <a href="{{accessUrl}}" target="_blank" rel="noopener">{{icon "telegram"}} {{t.footer.signals}}</a>
-        <a href="{{supportUrl}}" target="_blank" rel="noopener">{{icon "telegram"}} {{t.footer.support}}</a>
-        {{#if newsUrl}}<a href="{{newsUrl}}" target="_blank" rel="noopener">{{icon "telegram"}} {{t.news.short}}</a>{{/if}}
+        <a href="{{accessUrl}}" data-click="bot" data-place="footer" target="_blank" rel="noopener">{{icon "telegram"}} {{t.footer.signals}}</a>
+        <a href="{{supportUrl}}" data-click="support" data-place="footer" target="_blank" rel="noopener">{{icon "telegram"}} {{t.footer.support}}</a>
+        {{#if newsUrl}}<a href="{{newsUrl}}" data-click="news" data-place="footer" target="_blank" rel="noopener">{{icon "telegram"}} {{t.news.short}}</a>{{/if}}
       </div>
     </div>
     <p class="disclaimer">{{t.footer.disclaimer}}</p>
