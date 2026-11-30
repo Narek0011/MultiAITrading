@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS } from '../settings/settings.defaults';
-import { computeQuota, effectiveLimits } from './quota';
+import { computeQuota, effectiveLimits, hardQuota } from './quota';
 
-const defaults = { ...DEFAULT_SETTINGS.clients, defaultSignalsPerDay: 4, defaultCooldownMinutes: 180 };
+const defaults = { ...DEFAULT_SETTINGS.clients, defaultSignalsPerDay: 4, defaultCooldownMinutes: 180, defaultHardPerDay: 1 };
 const NOW = Date.parse('2026-11-29T10:00:00Z');
 
 describe('effectiveLimits', () => {
@@ -9,17 +9,21 @@ describe('effectiveLimits', () => {
     expect(effectiveLimits({ signalsPerDay: null, cooldownMinutes: null }, defaults)).toEqual({
       signalsPerDay: 4,
       cooldownMinutes: 180,
+      hardPerDay: 1,
       customLimit: false,
       customCooldown: false,
+      customHard: false,
     });
   });
 
   it('prefers the account values, including 0', () => {
-    expect(effectiveLimits({ signalsPerDay: 10, cooldownMinutes: 0 }, defaults)).toEqual({
+    expect(effectiveLimits({ signalsPerDay: 10, cooldownMinutes: 0, hardPerDay: 3 }, defaults)).toEqual({
       signalsPerDay: 10,
       cooldownMinutes: 0,
+      hardPerDay: 3,
       customLimit: true,
       customCooldown: true,
+      customHard: true,
     });
   });
 });
@@ -54,5 +58,19 @@ describe('computeQuota', () => {
   it('a zero cooldown never blocks', () => {
     const q = computeQuota({ ...limits, cooldownMinutes: 0 }, 1, new Date(NOW), NOW);
     expect(q.blocked).toBeNull();
+  });
+});
+
+describe('hardQuota', () => {
+  const limits = effectiveLimits({ signalsPerDay: null, cooldownMinutes: null }, defaults);
+
+  it('1 per day by default, no cooldown', () => {
+    expect(hardQuota(limits, 0, NOW)).toMatchObject({ hardPerDay: 1, left: 1, blocked: null, nextAvailableAt: null });
+  });
+
+  it('blocked until the next UTC midnight once used', () => {
+    const q = hardQuota(limits, 1, NOW);
+    expect(q.blocked).toBe('daily_limit');
+    expect(q.nextAvailableAt!.toISOString()).toBe('2026-11-30T00:00:00.000Z');
   });
 });

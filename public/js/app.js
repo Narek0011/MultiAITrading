@@ -4,7 +4,7 @@
   var APP = window.APP;
   var T = APP.t;
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
-  var state = { pairs: [], quota: null, history: [], running: false };
+  var state = { pairs: [], quota: null, hard: null, history: [], running: false };
   var FLAGS = { EUR: '🇪🇺', USD: '🇺🇸', GBP: '🇬🇧', JPY: '🇯🇵', CHF: '🇨🇭', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿' };
   var NAMES = {
     en: { EUR: 'Euro', USD: 'US Dollar', GBP: 'Pound', JPY: 'Yen', CHF: 'Franc', CAD: 'Canadian Dollar', AUD: 'Australian Dollar', NZD: 'NZ Dollar' },
@@ -63,6 +63,8 @@
   $('#pairsSub').textContent = T.pairsSub;
   $('#historyTitle').textContent = T.history;
   $('#disclaimer').textContent = T.disclaimer;
+  $('#hardTitle').textContent = T.hardTitle;
+  $('#hardRun').textContent = T.hardRun;
   $('#board').innerHTML = '<div class="board-skel"></div>';
 
   // ---------- quota ----------
@@ -102,8 +104,27 @@
     });
   }
 
+  // ---------- hard analytics card ----------
+  function hardBlockedFor() {
+    var h = state.hard;
+    if (!h || !h.blocked || !h.nextAvailableAt) return 0;
+    return Math.max(0, new Date(h.nextAvailableAt).getTime() - Date.now());
+  }
+  function renderHard() {
+    var h = state.hard;
+    if (!h || !h.hardPerDay) { $('#hard').hidden = true; return; }
+    $('#hard').hidden = false;
+    $('#hardSub').textContent = fill(T.hardSub, { n: state.pairs.length || 17 });
+    var left = hardBlockedFor();
+    if (!left && h.blocked) { h.blocked = null; refreshMe(); }
+    $('#hard').classList.toggle('locked', left > 0);
+    $('#hardLeft').textContent = left > 0 ? fill(T.hardLocked, { t: countdown(left) }) : fill(T.hardLeft, { n: h.left, total: h.hardPerDay });
+    $('#hardRun').disabled = left > 0 || state.running;
+  }
+  $('#hardRun').addEventListener('click', function () { if (!this.disabled) runHard(); });
+
   function refreshMe() {
-    return api('GET', '/me').then(function (r) { state.quota = r.quota; renderQuota(); }).catch(function () {});
+    return api('GET', '/me').then(function (r) { state.quota = r.quota; state.hard = r.hard; renderQuota(); renderHard(); }).catch(function () {});
   }
 
   // ---------- pairs ----------
@@ -125,7 +146,7 @@
   function renderHistory() {
     var list = state.history;
     $('#history').innerHTML = list.length ? list.map(function (s) {
-      return '<li class="' + s.direction + '"><div class="h-main"><b>' + esc(s.pair) + '</b><span>' + esc(localTime(s.createdAt)) + ' · <span class="num">' + price(s.pair, s.entry) + '</span> · ' + s.confidence + '%</span></div>' +
+      return '<li class="' + s.direction + '"><div class="h-main"><b>' + esc(s.pair) + (s.kind === 'hard' ? ' <span class="hard-badge">HARD</span>' : '') + '</b><span>' + esc(localTime(s.createdAt)) + ' · <span class="num">' + price(s.pair, s.entry) + '</span> · ' + s.confidence + '%</span></div>' +
         '<span class="h-dir ' + s.direction + '">' + esc(s.direction === 'BUY' ? T.buy : T.sell) + '</span>' +
         '<span class="badge ' + s.status + '">' + esc(T.status[s.status] || s.status) + '</span></li>';
     }).join('') : '<li class="empty">' + esc(T.historyEmpty) + '</li>';
@@ -229,7 +250,124 @@
     }).finally(function () {
       state.running = false;
       renderLock();
+      renderHard();
     });
+  }
+
+  // ---------- hard analytics: the slide ----------
+  var CARD_W = 148, CARD_GAP = 12, COPIES = 3;
+
+  function hardView() {
+    var cards = '';
+    for (var c = 0; c < COPIES; c++) {
+      cards += state.pairs.map(function (p) {
+        return '<div class="hcard"><div class="hcard-top">' + flags(p.symbol) + '<span class="hcard-ok" aria-hidden="true">✓</span></div>' +
+          '<b>' + esc(p.symbol) + '</b><span class="hcard-status">' + esc(T.scanning) + '</span><i class="hcard-bar"><i></i></i></div>';
+      }).join('');
+    }
+    return '<div class="hscan">' +
+      '<h2 class="scan-title" id="stageTitle">' + esc(T.hardScanning) + '</h2>' +
+      '<div class="hscan-meta"><span id="hardCount"></span><span id="hardPhase"></span></div>' +
+      '<div class="hscan-progress"><i id="hardProgress"></i></div>' +
+      '<div class="hstrip-window"><div class="hstrip-frame" aria-hidden="true"></div><div class="hstrip" id="hstrip">' + cards + '</div></div>' +
+      '<p class="hscan-winner" id="hardWinner" aria-live="polite"></p>' +
+    '</div>';
+  }
+
+  function runHard() {
+    if (state.running || !state.pairs.length) return;
+    state.running = true;
+    renderLock();
+    renderHard();
+    openStage(hardView());
+    var request = api('POST', '/hard');
+    var n = state.pairs.length;
+    var total = Math.max(3, APP.pace || 12) * 1000;
+    var strip = $('#hstrip');
+    var cards = Array.prototype.slice.call(strip.children);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var done = null;
+    request.then(function (r) { done = { ok: true, r: r }; }, function (err) { done = { ok: false, err: err }; });
+
+    function centre(i, animate) {
+      var win = strip.parentElement.clientWidth;
+      strip.style.transition = animate && !reduce ? 'transform .45s cubic-bezier(.3,.7,.3,1)' : 'none';
+      strip.style.transform = 'translateX(' + (win / 2 - (i * (CARD_W + CARD_GAP) + CARD_W / 2)) + 'px)';
+    }
+    function count(k) {
+      $('#hardCount').textContent = fill(T.hardChecked, { n: Math.min(k, n), total: n });
+      $('#hardProgress').style.width = Math.min(100, (k / n) * 100) + '%';
+    }
+    // Each pair dwells a different time in the frame, like a real check would.
+    var weights = state.pairs.map(function () { return 0.5 + Math.random() * 0.9; });
+    var sum = weights.reduce(function (a, b) { return a + b; }, 0);
+    var dwell = weights.map(function (w) { return Math.max(320, (w / sum) * total); });
+
+    count(0);
+    centre(0, false);
+    var i = 0, checked = 0;
+    function step() {
+      var card = cards[i];
+      card.classList.add('on');
+      var ms = checked < n ? dwell[i % n] : 420;
+      card.querySelector('.hcard-bar i').style.transition = 'width ' + ms + 'ms linear';
+      requestAnimationFrame(function () { card.querySelector('.hcard-bar i').style.width = '100%'; });
+      return sleep(ms).then(function () {
+        card.classList.remove('on');
+        card.classList.add('ok');
+        card.querySelector('.hcard-status').textContent = T.checked;
+        checked++;
+        count(checked);
+        if (checked >= n && done) return land();
+        if (checked === n) $('#hardPhase').textContent = T.hardDeep;
+        i++;
+        // Out of copies: jump back to the same pair in the first copy without animating.
+        if (i >= cards.length - 2) {
+          i = i % n;
+          cards.forEach(function (c) { c.classList.remove('ok', 'on'); c.querySelector('.hcard-bar i').style.transition = 'none'; c.querySelector('.hcard-bar i').style.width = '0'; c.querySelector('.hcard-status').textContent = T.scanning; });
+          centre(i, false);
+        } else centre(i, true);
+        return sleep(reduce ? 0 : 460).then(step);
+      });
+    }
+
+    function land() {
+      if (!done.ok) return finishHard(done);
+      var r = done.r;
+      if (r.result !== 'signal') return finishHard(done);
+      var target = -1;
+      for (var k = i; k < cards.length; k++) if (state.pairs[k % n].symbol === r.pair) { target = k; break; }
+      if (target < 0) for (var k2 = 0; k2 < cards.length; k2++) if (state.pairs[k2 % n].symbol === r.pair) { target = k2; break; }
+      $('#hardPhase').textContent = '';
+      if (target >= 0) {
+        centre(target, true);
+        cards[target].classList.add('win', 'ok');
+        cards[target].querySelector('.hcard-bar i').style.width = '100%';
+        cards[target].querySelector('.hcard-status').textContent = (r.signal.direction === 'BUY' ? T.buy : T.sell) + ' · ' + r.signal.confidence + '%';
+      }
+      $('#hardWinner').textContent = fill(T.hardWinner, { pair: r.pair });
+      return sleep(reduce ? 600 : 1600).then(function () { return finishHard(done); });
+    }
+
+    sleep(350).then(step).catch(function () { return finishHard(done || { ok: false, err: {} }); });
+  }
+
+  function finishHard(d) {
+    if (d.ok) {
+      var r = d.r;
+      if (r.hard) state.hard = r.hard;
+      if (r.result === 'signal') { showSignal(r.signal); loadHistory(); }
+      else showNotice(ICON.moon, T.closed, T.closedText);
+    } else {
+      var err = d.err || {};
+      if (err.data && err.data.hard) state.hard = err.data.hard;
+      if (err.status === 429) showNotice(ICON.clock, T.hardTitle, fill(T.hardLimitText, { t: countdown(hardBlockedFor()) }));
+      else if (err.status === 409) showNotice(ICON.clock, T.busy, '');
+      else showNotice(ICON.alert, T.failed, T.failedText);
+    }
+    state.running = false;
+    renderLock();
+    renderHard();
   }
 
   function showNotice(icon, title, text) {
@@ -253,7 +391,7 @@
         '<div class="tp"><span>' + esc(T.tp2) + '</span><b>' + price(s.pair, s.takeProfit2) + '</b></div>';
     openStage('<div class="result">' +
       '<div class="result-head">' + flags(s.pair) +
-        '<div class="result-title"><h2 id="stageTitle">' + esc(s.pair) + '</h2><p>' + esc(T.signalReady) + ' · ' + esc(s.timeframe) + '</p></div>' +
+        '<div class="result-title"><h2 id="stageTitle">' + esc(s.pair) + '</h2><p>' + (s.kind === 'hard' ? '<span class="hard-badge">' + esc(T.hardBadge) + '</span> ' : '') + esc(T.signalReady) + ' · ' + esc(s.timeframe) + '</p></div>' +
         '<button type="button" class="btn-line result-close" data-close>' + esc(T.done) + '</button></div>' +
       '<article class="ticket ' + s.direction + '">' +
         '<div class="ticket-side">' +
@@ -320,11 +458,16 @@
   Promise.all([api('GET', '/pairs'), api('GET', '/me')]).then(function (res) {
     state.pairs = res[0];
     state.quota = res[1].quota;
+    state.hard = res[1].hard;
     renderPairs();
     renderQuota();
+    renderHard();
   }).catch(function () {});
   loadHistory();
-  setInterval(function () { if (blockedFor() || (state.quota && state.quota.blocked)) renderLock(); }, 1000);
+  setInterval(function () {
+    if (blockedFor() || (state.quota && state.quota.blocked)) renderLock();
+    if (state.hard && state.hard.blocked) renderHard();
+  }, 1000);
   // Open signals get their result a few minutes later.
   setInterval(function () { if (state.history.some(function (s) { return s.status === 'OPEN' && s.style === 'expiry'; })) loadHistory(); }, 30000);
 })();

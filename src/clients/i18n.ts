@@ -67,6 +67,19 @@ export interface ClientDict {
     less: string;
     openChart: string;
     timeLeft: string;
+    hardTitle: string;
+    hardSub: string;
+    hardRun: string;
+    hardLeft: string;
+    hardLocked: string;
+    hardLimitText: string;
+    hardScanning: string;
+    hardChecked: string;
+    hardDeep: string;
+    hardWinner: string;
+    hardBadge: string;
+    scanning: string;
+    checked: string;
   };
 }
 
@@ -151,6 +164,19 @@ const en: ClientDict = {
     less: 'Less',
     openChart: 'Tap to enlarge',
     timeLeft: 'Time left',
+    hardTitle: 'Hard analytics',
+    hardSub: 'AI scans all {n} pairs and picks the strongest opportunity right now.',
+    hardRun: 'Run hard analytics',
+    hardLeft: '{n} of {total} today',
+    hardLocked: 'Available again in {t}',
+    hardLimitText: "You've used today's hard analytics. It unlocks in {t}.",
+    hardScanning: 'Hard analytics: scanning the market',
+    hardChecked: 'Pairs checked {n} / {total}',
+    hardDeep: 'Deep analysis of the strongest pairs…',
+    hardWinner: 'Strongest opportunity: {pair}',
+    hardBadge: 'Hard analytics',
+    scanning: 'scanning',
+    checked: 'checked',
   },
 };
 
@@ -235,6 +261,19 @@ const ru: ClientDict = {
     less: 'Свернуть',
     openChart: 'Нажмите, чтобы увеличить',
     timeLeft: 'Осталось',
+    hardTitle: 'Hard-аналитика',
+    hardSub: 'AI проверяет все {n} пар и выбирает самую сильную возможность прямо сейчас.',
+    hardRun: 'Запустить hard-аналитику',
+    hardLeft: '{n} из {total} сегодня',
+    hardLocked: 'Снова доступно через {t}',
+    hardLimitText: 'Hard-аналитика на сегодня использована. Откроется через {t}.',
+    hardScanning: 'Hard-аналитика: сканирование рынка',
+    hardChecked: 'Проверено пар {n} / {total}',
+    hardDeep: 'Глубокий анализ сильнейших пар…',
+    hardWinner: 'Самая сильная возможность: {pair}',
+    hardBadge: 'Hard-аналитика',
+    scanning: 'сканирование',
+    checked: 'проверено',
   },
 };
 
@@ -319,6 +358,19 @@ const hy: ClientDict = {
     less: 'Փակել',
     openChart: 'Սեղմեք՝ մեծացնելու համար',
     timeLeft: 'Մնացել է',
+    hardTitle: 'Hard վերլուծություն',
+    hardSub: 'AI-ն ստուգում է բոլոր {n} զույգերը և ընտրում ամենաուժեղ հնարավորությունը հենց հիմա։',
+    hardRun: 'Գործարկել hard վերլուծությունը',
+    hardLeft: 'Այսօր՝ {n} / {total}',
+    hardLocked: 'Կրկին հասանելի՝ {t}',
+    hardLimitText: 'Այսօրվա hard վերլուծությունն օգտագործված է։ Կբացվի {t}-ից։',
+    hardScanning: 'Hard վերլուծություն․ շուկայի սկանավորում',
+    hardChecked: 'Ստուգված զույգեր՝ {n} / {total}',
+    hardDeep: 'Ամենաուժեղ զույգերի խորը վերլուծություն…',
+    hardWinner: 'Ամենաուժեղ հնարավորությունը՝ {pair}',
+    hardBadge: 'Hard վերլուծություն',
+    scanning: 'սկանավորում',
+    checked: 'ստուգված',
   },
 };
 

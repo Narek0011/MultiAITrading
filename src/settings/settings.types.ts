@@ -185,6 +185,8 @@ export interface ClientsSettings {
   enabled: boolean;
   /** Signals each client account may receive per UTC day, unless the account has its own limit. */
   defaultSignalsPerDay: number;
+  /** Hard analytics runs (scan all pairs, signal on the strongest) each account may use per UTC day. */
+  defaultHardPerDay: number;
   /** Minutes a client waits after a signal before the next analysis, unless the account has its own value. */
   defaultCooldownMinutes: number;
   /** Shortest time the step-by-step analysis animation runs, even when the analysis is faster. */

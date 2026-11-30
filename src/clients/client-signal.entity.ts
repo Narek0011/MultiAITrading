@@ -2,6 +2,8 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
 import { SignalStyle } from '../settings/settings.types';
 
 export type ClientSignalStatus = 'OPEN' | 'WIN' | 'LOSS' | 'EXPIRED';
+/** 'normal' = the client picked the pair; 'hard' = hard analytics picked the strongest pair. */
+export type ClientSignalKind = 'normal' | 'hard';
 
 /** A signal a client got from the web app. Kept apart from `signals` so it never touches channel stats or limits. */
 @Entity('client_signals')
@@ -15,6 +17,9 @@ export class ClientSignal {
 
   @Column()
   pair: string;
+
+  @Column({ type: 'varchar', length: 8, default: 'normal' })
+  kind: ClientSignalKind;
 
   @Column({ type: 'varchar', length: 4 })
   direction: 'BUY' | 'SELL';

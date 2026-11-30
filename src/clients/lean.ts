@@ -1,4 +1,5 @@
 import { AnalysisResult } from '../analysis/analysis.service';
+import { IndicatorSeries } from '../analysis/indicators';
 import { atrLevels, levelsAreValid } from '../analysis/levels';
 import { Direction, TradeIdea } from '../common/types';
 import { RiskSettings } from '../settings/settings.types';
@@ -19,16 +20,25 @@ const last = (a: (number | null)[]) => {
 const sign = (v: number | null) => (v == null || v === 0 ? 0 : v > 0 ? 1 : -1);
 const LEAN_CONFIDENCE = [0, 60, 64, 70];
 
+export const lastValue = last;
+
+/** Which way trend (EMA fast vs slow), momentum (MACD histogram) and RSI (vs 50) point: 1 up, -1 down, 0 neither. */
+export function leanVotes(indicators: IndicatorSeries) {
+  const rsiValue = last(indicators.rsi);
+  return {
+    trend: sign(subtract(last(indicators.emaFast), last(indicators.emaSlow))),
+    momentum: sign(last(indicators.macdHist)),
+    rsi: sign(rsiValue == null ? null : rsiValue - 50),
+  };
+}
+
 /**
  * When the analysis has no clear setup: the direction trend (EMA), momentum (MACD) and RSI lean to, as a full idea.
  * Null only when nothing leans either way (flat market or no data).
  */
 export function leanIdea(pair: string, result: Pick<AnalysisResult, 'idea' | 'candles' | 'indicators'>, opts: { risk: RiskSettings; expiry: boolean; texts: LeanTexts }): TradeIdea | null {
   const { idea, candles, indicators } = result;
-  const trend = sign(subtract(last(indicators.emaFast), last(indicators.emaSlow)));
-  const momentum = sign(last(indicators.macdHist));
-  const rsiValue = last(indicators.rsi);
-  const rsi = sign(rsiValue == null ? null : rsiValue - 50);
+  const { trend, momentum, rsi } = leanVotes(indicators);
   const votes = [trend, momentum, rsi];
 
   let dir: 1 | -1;

@@ -758,6 +758,7 @@
           <label class="field"><span>Signals per day (default)</span><input type="number" name="defaultSignalsPerDay" min="0" step="1" /><small>Per account, resets at 00:00 UTC.</small></label>
           <label class="field"><span>Cooldown, minutes (default)</span><input type="number" name="defaultCooldownMinutes" min="0" step="1" /><small>Wait after each signal, e.g. 180 = 3 hours.</small></label>
           <label class="field"><span>Analysis animation, seconds</span><input type="number" name="minAnalysisSeconds" min="3" max="60" step="1" /><small>Shortest time the step-by-step animation runs.</small></label>
+          <label class="field"><span>Hard analytics per day (default)</span><input type="number" name="defaultHardPerDay" min="0" step="1" /><small>Scans all pairs and gives one signal on the strongest. Separate from the daily signals, no cooldown.</small></label>
         </div>
         <div class="form-actions"><button class="btn btn-primary" type="submit">Save defaults</button></div>
       </form>
@@ -769,7 +770,7 @@
         </div>
         <div class="kpis" id="clientKpis"></div>
         <div class="table-wrap">
-          <table class="table"><thead><tr><th>Client</th><th>Status</th><th>Per day</th><th>Cooldown</th><th>Used today</th><th>Next analysis</th><th>Last login</th><th></th></tr></thead><tbody id="clientBody"></tbody></table>
+          <table class="table"><thead><tr><th>Client</th><th>Status</th><th>Per day</th><th>Cooldown</th><th>Used today</th><th>Hard</th><th>Next analysis</th><th>Last login</th><th></th></tr></thead><tbody id="clientBody"></tbody></table>
         </div>
       </div>
     </section>

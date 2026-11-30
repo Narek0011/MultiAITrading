@@ -32,6 +32,10 @@ export class ClientUser {
   @Column({ type: 'int', nullable: true })
   signalsPerDay: number | null;
 
+  /** Own hard analytics runs per day; null = the default from settings. */
+  @Column({ type: 'int', nullable: true })
+  hardPerDay: number | null;
+
   /** Own cooldown in minutes; null = the default from settings. */
   @Column({ type: 'int', nullable: true })
   cooldownMinutes: number | null;

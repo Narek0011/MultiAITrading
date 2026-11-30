@@ -1424,6 +1424,7 @@
           '<td>' + q.signalsPerDay + (q.customLimit ? '' : ' <span class="muted">default</span>') + '</td>' +
           '<td>' + hoursText(q.cooldownMinutes) + (q.customCooldown ? '' : ' <span class="muted">default</span>') + '</td>' +
           '<td>' + q.usedToday + ' / ' + q.signalsPerDay + '</td>' +
+          '<td>' + c.hardQuota.usedToday + ' / ' + c.hardQuota.hardPerDay + (c.hardQuota.customHard ? '' : ' <span class="muted">default</span>') + '</td>' +
           '<td>' + next + '</td>' +
           '<td>' + ago(c.lastLoginAt) + '</td>' +
           '<td><div class="row-actions">' +
@@ -1434,14 +1435,14 @@
           '<button class="btn btn-ghost btn-sm" data-cl="toggle" data-id="' + c.id + '">' + (c.enabled ? 'Disable' : 'Enable') + '</button>' +
           '<button class="btn btn-danger btn-sm" data-cl="delete" data-id="' + c.id + '">Delete</button>' +
           '</div></td></tr>';
-      }).join('') : '<tr><td colspan="8" class="empty">No client accounts yet — press "New client".</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="empty">No client accounts yet — press "New client".</td></tr>';
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
   function clientForm(c) {
     var d = (state.settings && state.settings.clients) || {};
     var isNew = !c;
-    c = c || { name: '', login: '', note: '', language: 'en', signalsPerDay: null, cooldownMinutes: null };
+    c = c || { name: '', login: '', note: '', language: 'en', signalsPerDay: null, cooldownMinutes: null, hardPerDay: null };
     var langs = Object.keys(CLIENT_LANG).map(function (l) { return '<option value="' + l + '"' + (c.language === l ? ' selected' : '') + '>' + CLIENT_LANG[l] + '</option>'; }).join('');
     openModal('<h3>' + (isNew ? 'New client' : 'Edit ' + esc(c.login)) + '</h3>' +
       '<form class="form" id="clientForm" style="margin-top:16px">' +
@@ -1452,6 +1453,7 @@
         '<label class="field"><span>Password</span><div class="inline-row"><input name="password" required minlength="6" autocomplete="off" value="' + genPassword() + '" /><button type="button" class="btn btn-ghost btn-sm" id="genPass">Generate</button></div></label>' : '') +
       '<label class="field"><span>Signals per day</span><input type="number" name="signalsPerDay" min="0" step="1" value="' + (c.signalsPerDay == null ? '' : c.signalsPerDay) + '" placeholder="default: ' + (d.defaultSignalsPerDay || 0) + '" /><small>Empty = default.</small></label>' +
       '<label class="field"><span>Cooldown, minutes</span><input type="number" name="cooldownMinutes" min="0" step="1" value="' + (c.cooldownMinutes == null ? '' : c.cooldownMinutes) + '" placeholder="default: ' + (d.defaultCooldownMinutes || 0) + '" /><small>Empty = default. 180 = 3 hours.</small></label>' +
+      '<label class="field"><span>Hard analytics per day</span><input type="number" name="hardPerDay" min="0" step="1" value="' + (c.hardPerDay == null ? '' : c.hardPerDay) + '" placeholder="default: ' + (d.defaultHardPerDay == null ? 1 : d.defaultHardPerDay) + '" /><small>Empty = default.</small></label>' +
       '<label class="field span-2"><span>Note (only you see it)</span><input name="note" maxlength="500" value="' + esc(c.note) + '" placeholder="e.g. paid until December, came from Instagram" /></label>' +
       '</div>' +
       '<div class="form-actions"><button class="btn btn-primary" type="submit">' + (isNew ? 'Create account' : 'Save') + '</button></div>' +
@@ -1487,7 +1489,7 @@
       $('#modalBody').innerHTML = '<h3>' + esc(c.name) + ' — signals</h3>' +
         '<div class="table-wrap" style="margin-top:14px"><table class="table"><thead><tr><th>Time (UTC)</th><th>Pair</th><th>Direction</th><th>Confidence</th><th>Entry</th><th>Result</th></tr></thead><tbody>' +
         (list.length ? list.map(function (s) {
-          return '<tr><td>' + time(s.createdAt) + '</td><td>' + esc(s.pair) + '</td><td><span class="tag ' + s.direction + '">' + s.direction + '</span></td><td>' + s.confidence + '%</td>' +
+          return '<tr><td>' + time(s.createdAt) + '</td><td>' + esc(s.pair) + (s.kind === 'hard' ? ' <span class="tag hard">HARD</span>' : '') + '</td><td><span class="tag ' + s.direction + '">' + s.direction + '</span></td><td>' + s.confidence + '%</td>' +
             '<td>' + price(s.pair, s.entry) + '</td><td><span class="tag ' + s.status + '">' + s.status + '</span></td></tr>';
         }).join('') : '<tr><td colspan="6" class="empty">No signals yet.</td></tr>') +
         '</tbody></table></div>';

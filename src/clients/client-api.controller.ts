@@ -17,7 +17,8 @@ export class ClientApiController {
 
   @Get('me')
   async me(@Req() req: ClientRequest) {
-    return { user: { name: req.client.name, language: req.client.language }, quota: await this.clients.quota(req.client) };
+    const [quota, hard] = await Promise.all([this.clients.quota(req.client), this.clients.hardQuota(req.client)]);
+    return { user: { name: req.client.name, language: req.client.language }, quota, hard };
   }
 
   @Patch('me/language')
@@ -33,6 +34,12 @@ export class ClientApiController {
   @Post('analyze')
   analyze(@Req() req: ClientRequest, @Body() body: { pairId: number }) {
     return this.clients.analyze(req.client, Number(body.pairId));
+  }
+
+  /** Hard analytics: scans the pairs and gives one signal on the strongest. */
+  @Post('hard')
+  hard(@Req() req: ClientRequest) {
+    return this.clients.hardAnalyze(req.client);
   }
 
   @Get('signals')
